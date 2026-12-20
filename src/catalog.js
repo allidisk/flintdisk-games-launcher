@@ -96,8 +96,10 @@ module.exports = [
     repo: 'allidisk/share-simulator-builds',
     genre: 'Party game',
     blurb: 'A first-person party game for 2 to 6 friends round a coffee table.',
-    notes: ['Rated M: shows smoking openly.', 'Steam needs to be running to play online.'],
-    rating: 'M',
+    notes: ['For adults only (18+): contains drug references and depictions of drug use.', 'Steam needs to be running to play online.'],
+    rating: '18+',
+    // Asks for an 18+ confirmation the first time someone looks at it on a machine.
+    ageGate: { age: 18, warning: 'contains drug references and depictions of drug use' },
     accent: '#ff9a4a',
     platforms: {
       win32: { kind: 'zip', asset: /^ShareSimulator.*\.zip$/i, exe: 'ShareSimulator.exe' },

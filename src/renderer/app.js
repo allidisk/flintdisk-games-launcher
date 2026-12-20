@@ -57,6 +57,7 @@ function inkFor(hex) {
 
 // ------------------------------------------------------------ state
 let S = null;
+let SELF = null; // launcher self-update status
 let selectedId = localStorage.getItem('selected') || null;
 const game = (id) => S && S.games.find((g) => g.id === id);
 const selected = () => game(selectedId) || (S && S.games[0]);
@@ -126,13 +127,42 @@ function setBackground(src) {
   bgBack.src = src;
 }
 
+// ------------------------------------------------------------ age confirmation
+const ageOk = (g) => !g.ageGate || localStorage.getItem(`age-ok:${g.id}`) === '1';
+let lastClearId = null; // last game that needs no confirmation, to go back to on "No"
+
+function askAge(id) {
+  const g = game(id);
+  if (!g || ageOk(g) || !layer.hidden) return;
+  let answered = false;
+  openModal(`
+    <header><img src="${g.art.logo}" alt=""><div><h3>This game contains mature content</h3><div class="sub">${esc(g.name)} is for players aged ${g.ageGate.age} and over</div></div></header>
+    <div class="body"><p style="margin:0;color:#ddd8ec;line-height:1.55"><b>${esc(g.name)} ${esc(g.ageGate.warning)}.</b> It is not suitable for children. Please confirm you are ${g.ageGate.age} or older to view it.</p></div>
+    <footer><button class="btn" data-focus id="age-no" data-hint="Go back">No, go back</button><button class="btn primary" data-focus id="age-yes" data-hint="Confirm"><span>I'm ${g.ageGate.age} or older</span></button></footer>`, {
+    focus: '#age-no',
+    onClose: () => {
+      if (answered) return;
+      // "No", B / Esc, or a click outside: go back to another game.
+      const ids = S.games.map((x) => x.id);
+      const i = ids.indexOf(id);
+      const back = (lastClearId && lastClearId !== id && game(lastClearId)) ? lastClearId : (ids[i - 1] || ids[i + 1]);
+      select(back);
+      returnFocus = cards.get(back);
+    },
+  });
+  $('#age-no').onclick = closeModal;
+  $('#age-yes').onclick = () => { answered = true; localStorage.setItem(`age-ok:${id}`, '1'); closeModal(); };
+}
+
 function select(id) {
   if (!game(id)) return;
+  if (ageOk(game(id))) lastClearId = id;
   const changed = id !== selectedId;
   selectedId = id;
   localStorage.setItem('selected', id);
   for (const g of S.games) updateCard(g);
   if (changed || shownId !== id) renderDetails(true);
+  if (!ageOk(game(id))) askAge(id);
 }
 
 function statusText(g) {
@@ -247,6 +277,7 @@ function renderDetails(animate = false) {
 
 // ------------------------------------------------------------ actions
 function primaryAction() {
+  if (!ageOk(game(selectedId))) return askAge(selectedId);
   const b = $('#actions [data-role="primary"]');
   if (b && !b.disabled) b.click();
 }
@@ -374,6 +405,9 @@ function openSettings() {
       ${row('minimizeOnPlay', 'Minimize while playing', 'Gets out of the way when a game starts and comes back when it closes.')}
       ${row('autoUpdate', 'Update games automatically', 'Downloads new versions of installed games as soon as they come out.')}
       ${row('startFullscreen', 'Start in full screen', 'Good for the couch. Toggle any time with F11 or the View button.')}
+      ${row('autoUpdateLauncher', 'Update the launcher automatically', 'Downloads new launcher versions in the background and installs them when you close it.')}
+      <div class="setting"><div class="txt"><b>Launcher version ${esc(S.version)}</b><span id="self-line">${esc(selfLine(SELF))}</span></div>
+        <button class="btn" data-focus id="self-check" data-hint="Check">Check now</button></div>
       <div class="setting"><div class="txt"><b>Games folder</b><span id="games-dir">${esc(s.gamesDir)}</span></div>
         <button class="btn square" data-focus id="dir-open" title="Open folder" data-hint="Open">${ICON.folder}</button>
         <button class="btn" data-focus id="dir-change" data-hint="Change">Change</button></div>
@@ -386,11 +420,51 @@ function openSettings() {
     t.setAttribute('aria-checked', on);
     await launcher.setSettings({ [t.dataset.key]: on });
   }));
+  $('#self-check').onclick = async () => {
+    try { const u = await launcher.selfCheck(); renderSelf(u); if (u.status === 'available' && !S.settings.autoUpdateLauncher) toast('info', `Launcher ${u.version} is available`); else if (u.status === 'available') launcher.selfDownload().catch(() => {}); } catch (e) { toast('error', e.message); }
+  };
   $('#dir-open').onclick = () => launcher.openFolder(null);
   $('#dir-change').onclick = async () => {
     try { const ns = await launcher.chooseGamesDir(); $('#games-dir').textContent = ns.gamesDir; } catch (e) { toast('error', e.message); }
   };
   $('#set-close').onclick = closeModal;
+}
+
+// ------------------------------------------------------------ launcher self-update
+function selfLine(u) {
+  if (!u || !u.kind) return 'Updates itself from GitHub when installed or run as the portable .exe.';
+  switch (u.status) {
+    case 'checking': return 'Checking for a new version…';
+    case 'available': return `Version ${u.version} is available.`;
+    case 'downloading': return `Downloading version ${u.version}${u.total ? ` · ${Math.floor((u.received / u.total) * 100)}%` : ''}…`;
+    case 'ready': return `Version ${u.version} is ready. It installs when you close the launcher.`;
+    case 'error': return u.error || 'Could not check for updates.';
+    case 'none': return 'Up to date.';
+    default: return '';
+  }
+}
+function renderSelf(u) {
+  SELF = u;
+  const b = $('#btn-self');
+  const show = u && ['available', 'downloading', 'ready'].includes(u.status);
+  b.hidden = !show;
+  if (show) {
+    b.classList.toggle('ready', u.status === 'ready');
+    b.classList.toggle('busy', u.status === 'downloading');
+    const pct = u.total ? Math.floor((u.received / u.total) * 100) : 0;
+    $('#self-label').innerHTML = u.status === 'ready' ? 'Restart to update' : u.status === 'downloading' ? `Updating launcher <span class="mini"><i style="width:${pct}%"></i></span>` : `Launcher ${esc(u.version)}`;
+    b.dataset.hint = u.status === 'ready' ? 'Restart' : u.status === 'available' ? 'Download' : '';
+    b.title = u.status === 'ready' ? `Restart to install launcher ${u.version}` : `Launcher ${u.version}`;
+  }
+  const line = $('#self-line');
+  if (line) line.textContent = selfLine(u);
+}
+async function selfButton() {
+  if (!SELF) return;
+  try {
+    if (SELF.status === 'ready') await launcher.selfApply();
+    else if (SELF.status === 'available') await launcher.selfDownload();
+  } catch (e) { toast('error', e.message); }
 }
 
 // ------------------------------------------------------------ hints & toasts
@@ -473,6 +547,8 @@ async function refresh() {
 $('#btn-refresh').onclick = refresh;
 $('#btn-settings').onclick = openSettings;
 $('#btn-update-all').onclick = () => launcher.updateAll();
+$('#btn-self').onclick = selfButton;
+$('#btn-self').dataset.navDown = '#actions .btn';
 $('#btn-refresh').dataset.navDown = '#actions .btn';
 $('#btn-settings').dataset.navDown = '#actions .btn';
 $('#btn-update-all').dataset.navDown = '#actions .btn';
@@ -491,7 +567,8 @@ function applyState(next) {
   renderHints();
 }
 
-launcher.onState((st) => applyState(st));
+launcher.onState((st) => { applyState(st); renderSelf(st.self); });
+launcher.onSelf((u) => renderSelf(u));
 launcher.onChecking((on) => { $('#checking').hidden = !on; if (!on) $('#btn-refresh').classList.remove('spin'); });
 launcher.onToast((t) => toast(t.kind, t.text));
 launcher.onWindow((w) => { if ('fullscreen' in w) document.body.classList.toggle('fullscreen', w.fullscreen); });
@@ -505,7 +582,9 @@ launcher.onProgress((p) => {
 
 launcher.state().then((st) => {
   applyState(st);
+  renderSelf(st.self);
   Nav.focus(cards.get(selectedId));
+  if (!ageOk(game(selectedId))) askAge(selectedId);
   padConnected = [...navigator.getGamepads()].some(Boolean);
   renderHints();
 });

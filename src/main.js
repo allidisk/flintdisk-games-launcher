@@ -31,6 +31,7 @@ const cacheFile = () => path.join(userDir(), 'release-cache.json');
 const DEFAULT_SETTINGS = {
   gamesDir: path.join(app.getPath('home'), 'Flintdisk Games'),
   minimizeOnPlay: true,
+  autoUpdateLauncher: true,
   autoUpdate: false,
   startFullscreen: false,
   checkEveryMinutes: 30,
@@ -75,11 +76,11 @@ async function exists(p) { try { await fsp.access(p); return true; } catch { ret
 // A release as the launcher sees it.
 // { tag, name, prerelease, publishedAt, body, bodyFormat: 'markdown'|'html', assets: [{ name, size, url }] }
 
-async function fetchReleasesApi(repo) {
+async function fetchReleasesApi(repo, apiBase = 'https://api.github.com') {
   const cached = releaseCache[repo];
   const headers = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
   if (cached && cached.etag && cached.source === 'api') headers['If-None-Match'] = cached.etag; // 304s don't count against the limit
-  const res = await httpGet(`https://api.github.com/repos/${repo}/releases?per_page=30`, { headers });
+  const res = await httpGet(`${apiBase}/repos/${repo}/releases?per_page=30`, { headers });
   if (res.status === 304 && cached) { cached.fetchedAt = Date.now(); return cached.releases; }
   if (res.status === 404) return [];
   if (!res.ok) {
@@ -97,7 +98,7 @@ async function fetchReleasesApi(repo) {
     publishedAt: r.published_at,
     body: r.body || '',
     bodyFormat: 'markdown',
-    assets: r.assets.map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url })),
+    assets: r.assets.map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url, digest: a.digest || null })),
   }));
   releaseCache[repo] = { etag: res.headers.get('etag'), fetchedAt: Date.now(), releases, source: 'api' };
   return releases;
@@ -190,6 +191,7 @@ function gameView(game) {
     blurb: game.blurb,
     notes: game.notes || [],
     rating: game.rating || null,
+    ageGate: game.ageGate || null,
     accent: game.accent,
     repo: game.repo,
     final: !!game.final,
@@ -215,6 +217,7 @@ const state = () => ({
   platform: PLATFORM,
   version: app.getVersion(),
   apiLimited: Date.now() < apiBlockedUntil,
+  self: selfView(),
 });
 const pushState = () => send('state', state());
 
@@ -333,7 +336,7 @@ async function downloadTo(url, dest, job, base = 0, grandTotal = null) {
     for await (const chunk of Readable.fromWeb(res.body)) {
       if (!out.write(chunk)) await once(out, 'drain');
       got += chunk.length;
-      progress(job, 'download', base + got, total);
+      if (job.onProgress) job.onProgress(base + got, total); else progress(job, 'download', base + got, total);
     }
     out.end();
     await once(out, 'close');
@@ -456,6 +459,7 @@ async function install(game, job) {
     sizeBytes: await dirSize(dest),
   };
   await saveLibrary();
+  writeGameShortcut(game);
 }
 
 // Bingit Hockey ships loose files plus a manifest with each file's sha256; fetch only what changed.
@@ -536,6 +540,187 @@ async function uninstall(id) {
   await fsp.rm(gameDir(id), { recursive: true, force: true });
   delete library.games[id];
   await saveLibrary();
+  removeGameShortcut(gameById(id));
+}
+
+// ------------------------------------------------------------------ Start menu shortcuts (Windows)
+// Everything goes in a "Flintdisk Games" Start menu folder: the launcher itself, and each installed game.
+const startMenuDir = () => process.env.FLINT_STARTMENU || path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Flintdisk Games');
+const LAUNCHER_LINK = 'Flintdisk Games Launcher.lnk';
+const linkName = (game) => game.name.replace(/[\\/:*?"<>|]/g, '') + '.lnk';
+
+function writeLink(file, target, extra = {}) {
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const opts = { target, cwd: path.dirname(target), icon: target, iconIndex: 0, ...extra };
+    // Leave a link alone when it already points at the right program.
+    try { const cur = shell.readShortcutLink(file); if (cur.target === target) return; } catch {}
+    shell.writeShortcutLink(file, 'create', opts) || shell.writeShortcutLink(file, 'replace', opts);
+  } catch (e) { console.error('shortcut', file, e.message); }
+}
+
+function writeGameShortcut(game) {
+  if (PLATFORM !== 'win32' || !game) return;
+  const inst = library.games[game.id];
+  if (!inst || !inst.exe) return;
+  writeLink(path.join(startMenuDir(), linkName(game)), path.join(gameDir(game.id), inst.exe), { description: game.blurb.slice(0, 250) });
+}
+function removeGameShortcut(game) {
+  if (PLATFORM !== 'win32' || !game) return;
+  fs.rmSync(path.join(startMenuDir(), linkName(game)), { force: true });
+}
+
+// The launcher's own shortcut. The installer makes it (in the same folder); the portable .exe makes it here.
+function writeLauncherShortcut() {
+  if (PLATFORM !== 'win32') return;
+  const kind = selfKind();
+  if (kind === 'portable') writeLink(path.join(startMenuDir(), LAUNCHER_LINK), process.env.FLINT_SELF_TARGET || process.env.PORTABLE_EXECUTABLE_FILE, { description: 'Flintdisk Games Launcher' });
+  // Version 1.0.0's installer put a "Flintdisk Games" shortcut at the top of the Start menu; it lives in the folder now.
+  if (kind === 'installer') {
+    const old = path.join(path.dirname(startMenuDir()), 'Flintdisk Games.lnk');
+    try { if (shell.readShortcutLink(old).target.toLowerCase() === process.execPath.toLowerCase()) fs.rmSync(old, { force: true }); } catch {}
+  }
+}
+
+// Make the Start menu match the library: shortcuts for installed games, none for the rest.
+function syncShortcuts() {
+  if (PLATFORM !== 'win32') return;
+  writeLauncherShortcut();
+  for (const g of CATALOG) {
+    const inst = library.games[g.id];
+    if (inst && fs.existsSync(path.join(gameDir(g.id), inst.exe || ''))) writeGameShortcut(g);
+    else removeGameShortcut(g);
+  }
+}
+
+// ------------------------------------------------------------------ launcher self-update
+// The launcher updates itself from the public releases of its own repo.
+//  - Portable .exe: the new portable .exe is downloaded, and a small hidden PowerShell script copies it
+//    over the old file once the launcher has closed (same file name, so shortcuts keep working).
+//  - Installed: the new setup .exe is downloaded and run silently; it replaces the installed copy.
+// A ready update goes in when the launcher closes, or straight away with "Restart to update".
+const SELF_REPO = 'allidisk/flintdisk-games-launcher';
+const SELF_API = process.env.FLINT_SELF_API || 'https://api.github.com'; // test hook: local fake release feed
+const self = { status: 'idle', version: null, notes: '', received: 0, total: 0, file: null, error: null, applying: false, checkedAt: null };
+const selfStageFile = () => path.join(userDir(), 'updates', 'staged.json');
+
+function selfKind() {
+  if (process.env.FLINT_SELF_KIND) return process.env.FLINT_SELF_KIND; // test hook
+  if (!app.isPackaged || PLATFORM !== 'win32') return null;
+  return process.env.PORTABLE_EXECUTABLE_FILE ? 'portable' : 'installer';
+}
+function cmpVersions(a, b) {
+  const pa = String(a).replace(/^v/, '').split(/[.+-]/).map((x) => parseInt(x, 10) || 0);
+  const pb = String(b).replace(/^v/, '').split(/[.+-]/).map((x) => parseInt(x, 10) || 0);
+  for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+  return 0;
+}
+const currentVersion = () => process.env.FLINT_FAKE_VERSION || app.getVersion(); // test hook
+function selfView() {
+  return { kind: selfKind(), current: currentVersion(), status: self.status, version: self.version, received: self.received, total: self.total, error: self.error, checkedAt: self.checkedAt };
+}
+const pushSelf = () => send('self', selfView());
+
+function loadStagedSelfUpdate() {
+  const st = readJson(selfStageFile(), null);
+  if (!st) return;
+  if (st.file && fs.existsSync(st.file) && st.kind === selfKind() && cmpVersions(st.version, currentVersion()) > 0) {
+    Object.assign(self, { status: 'ready', version: st.version, file: st.file });
+  } else {
+    // Already applied (or for another kind of install): clean up.
+    fsp.rm(path.join(userDir(), 'updates'), { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+let selfChecking = false;
+async function checkSelf(manual = false) {
+  const kind = selfKind();
+  if (!kind || selfChecking || ['downloading', 'ready'].includes(self.status)) return;
+  selfChecking = true;
+  self.status = 'checking'; self.error = null; pushSelf();
+  try {
+    let releases;
+    try { releases = await fetchReleasesApi(SELF_REPO, SELF_API); }
+    catch (e) { if (SELF_API !== 'https://api.github.com') throw e; releases = await fetchReleasesPages(SELF_REPO); }
+    const rel = releases.find((r) => !r.prerelease && /^v?\d+\.\d+\.\d+$/.test(r.tag));
+    self.checkedAt = Date.now();
+    if (!rel || cmpVersions(rel.tag, currentVersion()) <= 0) { self.status = 'none'; self.version = null; }
+    else {
+      const re = kind === 'portable' ? /-portable\.exe$/i : /-setup\.exe$/i;
+      const asset = (rel.assets || []).find((a) => re.test(a.name));
+      if (!asset) { self.status = 'none'; }
+      else {
+        Object.assign(self, { status: 'available', version: rel.tag.replace(/^v/, ''), notes: rel.body, asset });
+        if (settings.autoUpdateLauncher && !manual) downloadSelf().catch(() => {});
+      }
+    }
+  } catch (e) {
+    self.status = 'error'; self.error = 'Could not check for launcher updates';
+  }
+  selfChecking = false;
+  pushSelf();
+}
+
+async function downloadSelf() {
+  if (self.status !== 'available' || !self.asset) return;
+  const asset = self.asset;
+  const dir = path.join(userDir(), 'updates');
+  await fsp.mkdir(dir, { recursive: true });
+  const dest = path.join(dir, asset.name);
+  self.status = 'downloading'; self.received = 0; self.total = asset.size || 0; pushSelf();
+  let last = 0;
+  const job = {
+    abort: new AbortController(),
+    onProgress: (got, total) => { self.received = got; self.total = total; const now = Date.now(); if (now - last > 200) { last = now; pushSelf(); } },
+  };
+  try {
+    await downloadTo(asset.url, dest, job, 0, asset.size || null);
+    if (asset.size && (await fsp.stat(dest)).size !== asset.size) throw new Error('The download was incomplete');
+    if (asset.digest && asset.digest.startsWith('sha256:') && (await sha256File(dest)) !== asset.digest.slice(7)) throw new Error('The download did not match its checksum');
+    self.file = dest;
+    self.status = 'ready';
+    await writeJson(selfStageFile(), { version: self.version, file: dest, kind: selfKind() });
+    send('toast', { kind: 'ok', text: `Launcher ${self.version} is ready. It installs when you close the launcher, or restart to update now.` });
+  } catch (e) {
+    await fsp.rm(dest, { force: true }).catch(() => {});
+    self.status = 'error'; self.error = e.message;
+  }
+  pushSelf();
+}
+
+function applySelfUpdate(relaunch) {
+  if (self.status !== 'ready' || !self.file || self.applying) return;
+  if (jobs.length) throw new Error('Wait for game downloads to finish first');
+  self.applying = true;
+  const kind = selfKind();
+  if (kind === 'installer') {
+    const args = ['--updated', '/S'];
+    if (relaunch) args.push('--force-run');
+    spawn(self.file, args, { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+  } else if (kind === 'portable') {
+    const target = process.env.FLINT_SELF_TARGET || process.env.PORTABLE_EXECUTABLE_FILE;
+    const script = path.join(userDir(), 'updates', 'apply-update.ps1');
+    fs.writeFileSync(script, [
+      'param([string]$New, [string]$Target, [string]$Stage, [int]$Relaunch)',
+      '# Copies the new launcher over the old one once the old one has closed and released the file.',
+      '$log = Join-Path (Split-Path -Parent $Stage) "apply.log"',
+      'Add-Content -LiteralPath $log -Value ("{0} updating {1}" -f (Get-Date -Format s), $Target)',
+      '$ok = $false',
+      'for ($i = 0; $i -lt 240; $i++) {',
+      '  try { Copy-Item -LiteralPath $New -Destination $Target -Force -ErrorAction Stop; $ok = $true; break }',
+      '  catch { Start-Sleep -Milliseconds 500 }',
+      '}',
+      'Add-Content -LiteralPath $log -Value ("{0} copied={1}" -f (Get-Date -Format s), $ok)',
+      'if ($ok) { Remove-Item -LiteralPath $New -Force -ErrorAction SilentlyContinue; Remove-Item -LiteralPath $Stage -Force -ErrorAction SilentlyContinue }',
+      'if ($Relaunch -eq 1) { Start-Process -FilePath $Target }',
+    ].join('\r\n'));
+    // Started through cmd's "start" so the helper outlives the launcher even where a plain
+    // detached child would be closed along with it.
+    spawn('cmd.exe', ['/d', '/c', 'start', '""', '/b', 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', script,
+      '-New', self.file, '-Target', target, '-Stage', selfStageFile(), '-Relaunch', relaunch ? '1' : '0'],
+      { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: false }).unref();
+  } else { self.applying = false; return; }
+  if (relaunch) app.quit();
 }
 
 // ------------------------------------------------------------------ window
@@ -561,6 +746,8 @@ function createWindow() {
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('window-all-closed', () => app.quit());
+// A downloaded launcher update that wasn't applied with "Restart" goes in quietly when the launcher closes.
+app.on('before-quit', () => { if (self.status === 'ready' && !self.applying) { try { applySelfUpdate(false); } catch (e) { console.error(e); } } });
 
 const handle = (name, fn) => ipcMain.handle(name, async (_e, ...args) => {
   try { return { ok: true, value: await fn(...args) }; } catch (e) { return { ok: false, error: e.message }; }
@@ -592,7 +779,7 @@ app.whenReady().then(async () => {
     return { name: l.release.name, tag: l.release.tag, publishedAt: l.release.publishedAt, body: l.release.body, format: l.release.bodyFormat };
   });
   handle('setSettings', async (patch) => {
-    const allowed = ['minimizeOnPlay', 'autoUpdate', 'startFullscreen'];
+    const allowed = ['minimizeOnPlay', 'autoUpdate', 'startFullscreen', 'autoUpdateLauncher'];
     for (const k of allowed) if (k in patch) settings[k] = !!patch[k];
     await writeJson(settingsFile(), settings);
     pushState();
@@ -605,6 +792,7 @@ app.whenReady().then(async () => {
     settings.gamesDir = r.filePaths[0];
     await writeJson(settingsFile(), settings);
     loadLibrary();
+    syncShortcuts();
     pushState();
     return settings;
   });
@@ -618,9 +806,15 @@ app.whenReady().then(async () => {
   });
 
   createWindow();
+  syncShortcuts();
   win.webContents.once('did-finish-load', () => { pushState(); checkAll(); });
   if (process.env.FLINT_TEST) runTestScript(process.env.FLINT_TEST);
-  setInterval(() => checkAll(), Math.max(5, settings.checkEveryMinutes) * 60 * 1000);
+  setInterval(() => { checkAll(); checkSelf(); }, Math.max(5, settings.checkEveryMinutes) * 60 * 1000);
+  loadStagedSelfUpdate();
+  setTimeout(() => checkSelf(), 4000);
+  handle('selfCheck', () => checkSelf(true).then(selfView));
+  handle('selfDownload', () => downloadSelf().then(selfView));
+  handle('selfApply', () => applySelfUpdate(true));
 });
 
 // Runs a JSON list of steps against the window: {wait}, {js}, {shot: file}, {waitFor: js}. Test use only.

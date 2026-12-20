@@ -1,7 +1,7 @@
 {
   "name": "flintdisk-games-launcher",
   "productName": "Flintdisk Games Launcher",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Download, update and launch Flintdisk games from their public GitHub releases.",
   "main": "src/main.js",
   "author": "Flintdisk",
@@ -38,8 +38,9 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "shortcutName": "Flintdisk Games",
-      "artifactName": "Flintdisk-Games-Launcher-${version}-setup.${ext}"
+      "shortcutName": "Flintdisk Games Launcher",
+      "artifactName": "Flintdisk-Games-Launcher-${version}-setup.${ext}",
+      "menuCategory": "Flintdisk Games"
     },
     "linux": {
       "target": [

@@ -14,6 +14,13 @@ Download from the [latest release](../../releases/latest):
 
 Windows may warn that it comes from an unknown publisher, because it is not signed.
 
+Everything shows up in a **Flintdisk Games** folder in the Start menu: the launcher, and a shortcut for
+each game you install (removed again when you uninstall it).
+
+The launcher keeps itself up to date from this repo's releases. A new version downloads in the
+background and goes in when you close the launcher, or straight away with **Restart to update**.
+Turn that off in Settings if you'd rather update by hand.
+
 Games go to `%USERPROFILE%\Flintdisk Games` (change it in Settings). The folder holds a
 `library.json` recording what's installed, so you can move or copy the whole folder.
 
@@ -40,7 +47,14 @@ controller while a game has focus.
 - Each game takes its newest stable release; repos with only pre-releases (G-Kart, Project Hop) get the newest pre-release.
 - Zip and tar.gz releases are unpacked over the existing folder, so files the game created itself are kept.
 - Bingit Hockey uses its release `manifest.json`, so only changed files are downloaded and each is checked against its sha256.
+- Releases for the launcher itself are tagged `vX.Y.Z` and need both the `-portable.exe` and the `-setup.exe`;
+  the portable copy replaces its own file, the installed copy runs the new installer silently.
 - Games that update themselves (G-Fighter, Arena Cards, ...) still work. The launcher just offers the update too.
+
+## Age-restricted games
+
+A game with `ageGate` in `src/catalog.js` asks the player to confirm their age the first time they
+select it on a machine (Share Simulator: 18+, for drug references and depictions of drug use).
 
 ## Adding a game
 
