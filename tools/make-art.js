@@ -20,6 +20,7 @@ const ufont = (p) => pathToFileURL(p).href;
 const HEAD = `<meta charset="utf-8"><style>
 @font-face{font-family:OEF;src:url(${ufont(path.join(SRC, 'fonts/OldEnglishFive.ttf'))})}
 @font-face{font-family:KF;src:url(${ufont(path.join(SRC, 'fonts/kenney_future.ttf'))})}
+@font-face{font-family:KR;src:url(${ufont(path.join(SRC, 'fonts/kenney_rocket.ttf'))})}
 @font-face{font-family:Silk;src:url(${ufont(path.join(SRC, 'fonts/Silkscreen-Regular.ttf'))})}
 @font-face{font-family:Fredoka;src:url(${ufont(path.join(ROOT, 'src/renderer/fonts/Fredoka.ttf'))});font-weight:300 700}
 @font-face{font-family:Nunito;src:url(${ufont(path.join(ROOT, 'src/renderer/fonts/Nunito.ttf'))});font-weight:200 1000}
@@ -303,6 +304,9 @@ covers['arlo-2'] = () => arloCover(2);
 
 covers['project-hop'] = () => `<div class="stage"><img class="abs" src="${u('hop_cover.png')}" style="left:0;top:0;width:1920px;height:1080px;object-fit:cover"></div>`;
 
+// A shot of the game's own plaza, rendered in Godot from the Plaza Chase project (Kenney kits, CC0).
+covers['plaza-chase'] = () => `<div class="stage"><img class="abs" src="${u('plaza_cover.png')}" style="left:0;top:0;width:1920px;height:1080px;object-fit:cover"></div>`;
+
 // ---------------------------------------------------------------- logos (transparent)
 const logos = {};
 
@@ -333,6 +337,10 @@ logos['small-round-world'] = () => `<div style="padding:40px;display:flex;align-
 logos['share-simulator'] = () => `<div style="padding:40px;font-family:Silk;line-height:1;text-align:left">
   <div style="font-size:210px;color:#ffe7b8;text-shadow:10px 10px 0 #c8501e,20px 20px 0 rgba(0,0,0,.35)">SHARE</div>
   <div style="font-size:112px;color:#ffe7b8;text-shadow:6px 6px 0 #c8501e,12px 12px 0 rgba(0,0,0,.35);letter-spacing:4px">SIMULATOR</div></div>`;
+
+// The game's own title: Kenney Rocket in orange with a black outline.
+logos['plaza-chase'] = () => `<div style="padding:40px;font-family:KR;line-height:.95;text-align:left;color:#ff9e33;-webkit-text-stroke:14px #000;paint-order:stroke fill;filter:drop-shadow(10px 12px 0 rgba(0,0,0,.45))">
+  <div style="font-size:230px">PLAZA</div><div style="font-size:230px">CHASE</div></div>`;
 
 logos['g-kart'] = () => `<div style="padding:40px;display:flex;align-items:center;gap:30px">
   <div style="font-family:OEF;font-size:330px;line-height:1;color:#ffd23f;text-shadow:10px 12px 0 #12123a">G-Kart</div></div>`;
