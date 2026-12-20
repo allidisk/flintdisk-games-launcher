@@ -32,6 +32,7 @@ const DEFAULT_SETTINGS = {
   gamesDir: path.join(app.getPath('home'), 'Flintdisk Games'),
   minimizeOnPlay: true,
   autoUpdateLauncher: true,
+  hidden: [], // ids of games hidden from the library
   autoUpdate: false,
   startFullscreen: false,
   checkEveryMinutes: 30,
@@ -203,6 +204,7 @@ function gameView(game) {
     repo: game.repo,
     final: !!game.final,
     selfUpdates: !!game.selfUpdates,
+    hidden: (settings.hidden || []).includes(game.id),
     supported: !!plat,
     art: { dim: game.dim || 1, cover: `../games/${game.id}/cover.jpg`, thumb: `../games/${game.id}/thumb.jpg`, logo: `../games/${game.id}/logo.png` },
     installed: inst ? { version: displayVersion(inst.tag, game), tag: inst.tag, installedAt: inst.installedAt, playSeconds: inst.playSeconds || 0, lastPlayed: inst.lastPlayed || null, sizeBytes: inst.sizeBytes || 0 } : null,
@@ -799,7 +801,7 @@ app.whenReady().then(async () => {
   handle('cancel', (id) => cancelJob(id));
   handle('play', (id) => play(id));
   handle('uninstall', (id) => uninstall(id).then(() => pushState()));
-  handle('updateAll', () => { for (const g of CATALOG) { const v = gameView(g); if (v.updateAvailable && !v.running) queueInstall(g.id, true); } });
+  handle('updateAll', () => { for (const g of CATALOG) { const v = gameView(g); if (v.updateAvailable && !v.running && !v.hidden) queueInstall(g.id, true); } });
   handle('openFolder', (id) => shell.openPath(id ? gameDir(id) : settings.gamesDir));
   handle('openReleases', (id) => { const g = gameById(id); return shell.openExternal(`https://github.com/${g.repo}/releases`); });
   handle('openUrl', (url) => { if (/^https:\/\//.test(url)) return shell.openExternal(url); });
@@ -811,6 +813,7 @@ app.whenReady().then(async () => {
   handle('setSettings', async (patch) => {
     const allowed = ['minimizeOnPlay', 'autoUpdate', 'startFullscreen', 'autoUpdateLauncher'];
     for (const k of allowed) if (k in patch) settings[k] = !!patch[k];
+    if (Array.isArray(patch.hidden)) settings.hidden = [...new Set(patch.hidden.filter((id) => gameById(id)))];
     await writeJson(settingsFile(), settings);
     pushState();
     return settings;

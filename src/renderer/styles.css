@@ -190,7 +190,7 @@ body.fullscreen .win-ctl { display: none; }
 .setting:last-child { border-bottom: 0; }
 .setting .txt { flex: 1; }
 .setting .txt b { display: block; font-size: 15px; }
-.setting .txt span { color: var(--dim); font-size: 13px; font-weight: 700; word-break: break-all; }
+.setting .txt > span { color: var(--dim); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
 .toggle { width: 54px; height: 32px; border-radius: 99px; background: rgba(255,255,255,.14); position: relative; flex: none; transition: background .2s; }
 .toggle::after { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .22s var(--ease); }
 .toggle.on { background: var(--flint); }
@@ -204,3 +204,11 @@ body.fullscreen .win-ctl { display: none; }
 .self-pill .mini { width: 46px; height: 5px; border-radius: 99px; background: rgba(255,255,255,.15); overflow: hidden; }
 .self-pill .mini i { display: block; height: 100%; background: var(--flint); }
 .setting .btn { height: 42px; font-size: 14px; padding: 0 16px; }
+
+/* hidden games in Settings */
+.setting.hidden-games .txt { flex: 1; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chips:empty { display: none; }
+.chips .btn.unhide { height: 38px; font-size: 14px; padding: 0 14px; gap: 8px; }
+.chips .btn.unhide svg { width: 17px; height: 17px; opacity: .7; }
+.card[hidden] { display: none; }

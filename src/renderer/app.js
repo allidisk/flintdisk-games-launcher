@@ -16,6 +16,7 @@ const ICON = {
   repair: '<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
   clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   pad: '<svg viewBox="0 0 24 24"><path d="M7 9h4M9 7v4M15.5 9.5h.01M18 8h.01M6.3 5h11.4a3 3 0 0 1 3 2.6l1 7.2a2.8 2.8 0 0 1-5 2.2L15 15H9l-1.7 2a2.8 2.8 0 0 1-5-2.2l1-7.2A3 3 0 0 1 6.3 5z"/></svg>',
+  hide: '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10.4 10.4 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3.1 3.9M6.6 6.6C4 8.4 2.5 12 2.5 12S6 19 12 19a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
   lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
 };
 
@@ -60,7 +61,8 @@ let S = null;
 let SELF = null; // launcher self-update status
 let selectedId = localStorage.getItem('selected') || null;
 const game = (id) => S && S.games.find((g) => g.id === id);
-const selected = () => game(selectedId) || (S && S.games[0]);
+const shown = () => (S ? S.games.filter((g) => !g.hidden) : []); // games on the shelf (not hidden)
+const selected = () => game(selectedId) || shown()[0];
 
 // ------------------------------------------------------------ shelf
 const shelf = $('#shelf');
@@ -86,6 +88,7 @@ function buildShelf() {
 function updateCard(g) {
   const el = cards.get(g.id);
   if (!el) return;
+  el.hidden = !!g.hidden;
   el.classList.toggle('selected', g.id === selectedId);
   el.classList.toggle('not-installed', !g.installed);
   el.style.setProperty('--accent', g.accent);
@@ -105,9 +108,11 @@ function updateCard(g) {
 }
 
 function renderShelfSummary() {
-  const installed = S.games.filter((g) => g.installed).length;
-  const updates = S.games.filter((g) => g.updateAvailable).length;
-  $('#shelf-summary').textContent = `${S.games.length} games · ${installed} installed${updates ? ` · ${updates} update${updates > 1 ? 's' : ''}` : ''}`;
+  const list = shown();
+  const installed = list.filter((g) => g.installed).length;
+  const updates = list.filter((g) => g.updateAvailable).length;
+  const nHidden = S.games.length - list.length;
+  $('#shelf-summary').textContent = `${list.length} game${list.length === 1 ? '' : 's'}${nHidden ? ` (${nHidden} hidden)` : ''} · ${installed} installed${updates ? ` · ${updates} update${updates > 1 ? 's' : ''}` : ''}`;
   const btn = $('#btn-update-all');
   btn.hidden = updates < 2;
   $('#update-count').textContent = updates;
@@ -143,7 +148,7 @@ function askAge(id) {
     onClose: () => {
       if (answered) return;
       // "No", B / Esc, or a click outside: go back to another game.
-      const ids = S.games.map((x) => x.id);
+      const ids = shown().map((x) => x.id);
       const i = ids.indexOf(id);
       const back = (lastClearId && lastClearId !== id && game(lastClearId)) ? lastClearId : (ids[i - 1] || ids[i + 1]);
       select(back);
@@ -155,7 +160,7 @@ function askAge(id) {
 }
 
 function select(id) {
-  if (!game(id)) return;
+  if (!game(id) || game(id).hidden) return;
   if (ageOk(game(id))) lastClearId = id;
   const changed = id !== selectedId;
   selectedId = id;
@@ -374,6 +379,7 @@ function openMenu(id) {
     items.push({ id: 'repair', icon: ICON.repair, label: 'Reinstall latest version', sub: 'Downloads the newest release again over your copy', run: () => launcher.install(id) });
   }
   items.push({ id: 'gh', icon: ICON.github, label: 'View releases on GitHub', sub: g.repo, run: () => launcher.openReleases(id) });
+  items.push({ id: 'hide', icon: ICON.hide, label: 'Hide from library', sub: g.installed ? 'Stays installed. Show it again from Settings' : 'Show it again any time from Settings', run: () => hideGame(id) });
   if (g.installed) items.push({ id: 'uninstall', icon: ICON.trash, label: 'Uninstall', sub: 'Removes the game folder', danger: true, run: () => confirmUninstall(id) });
   openModal(`
     <header><img src="${g.art.logo}" alt=""><div><h3>${esc(g.name)}</h3><div class="sub">${g.installed ? `Installed ${esc(g.installed.version)}` : 'Not installed'}</div></div></header>
@@ -381,6 +387,26 @@ function openMenu(id) {
     <footer><button class="btn" data-focus id="menu-close" data-hint="Close">Close</button></footer>`);
   for (const it of items) $(`[data-item="${it.id}"]`, modal).onclick = () => { if (it.id !== 'uninstall') closeModal(); it.run(); };
   $('#menu-close').onclick = closeModal;
+}
+
+// ------------------------------------------------------------ hiding games
+// Hidden games leave the shelf (and "Update all") but stay installed; Settings lists them to bring back.
+async function setHidden(ids) {
+  await launcher.setSettings({ hidden: ids });
+}
+async function hideGame(id) {
+  const g = game(id);
+  const rest = shown().filter((x) => x.id !== id);
+  if (!rest.length) return toast('error', 'At least one game has to stay in the library');
+  // Move the selection to a neighbour first, so the shelf never points at a hidden card.
+  const ids = shown().map((x) => x.id);
+  const i = ids.indexOf(id);
+  const next = rest.find((x) => x.id === ids[i + 1]) || rest.find((x) => x.id === ids[i - 1]) || rest[0];
+  if (selectedId === id) { select(next.id); Nav.focus(cards.get(next.id)); }
+  try {
+    await setHidden([...(S.settings.hidden || []), id]);
+    toast('ok', `${g.name} hidden. Bring it back from Settings.`);
+  } catch (e) { toast('error', e.message); }
 }
 
 function confirmUninstall(id) {
@@ -408,6 +434,7 @@ function openSettings() {
       ${row('autoUpdateLauncher', 'Update the launcher automatically', 'Downloads new launcher versions in the background and installs them when you close it.')}
       <div class="setting"><div class="txt"><b>Launcher version ${esc(S.version)}</b><span id="self-line">${esc(selfLine(SELF))}</span></div>
         <button class="btn" data-focus id="self-check" data-hint="Check">Check now</button></div>
+      <div class="setting hidden-games"><div class="txt"><b>Hidden games</b><span id="hidden-line"></span><div class="chips" id="hidden-list"></div></div></div>
       <div class="setting"><div class="txt"><b>Games folder</b><span id="games-dir">${esc(s.gamesDir)}</span></div>
         <button class="btn square" data-focus id="dir-open" title="Open folder" data-hint="Open">${ICON.folder}</button>
         <button class="btn" data-focus id="dir-change" data-hint="Change">Change</button></div>
@@ -428,6 +455,27 @@ function openSettings() {
     try { const ns = await launcher.chooseGamesDir(); $('#games-dir').textContent = ns.gamesDir; } catch (e) { toast('error', e.message); }
   };
   $('#set-close').onclick = closeModal;
+  renderHiddenList();
+}
+let hiddenFocus = null; // chip to focus once the list redraws after a game is shown again
+function renderHiddenList() {
+  const list = $('#hidden-list');
+  if (!list) return;
+  const hidden = S.games.filter((g) => g.hidden);
+  $('#hidden-line').textContent = hidden.length ? 'Select a game to put it back in the library.' : "None. Hide a game from its Options menu.";
+  list.innerHTML = hidden.map((g) => `<button class="btn unhide" data-focus data-id="${g.id}" data-hint="Show">${ICON.hide}<span>${esc(g.name)}</span></button>`).join('');
+  list.querySelectorAll('.unhide').forEach((b) => (b.onclick = async () => {
+    const id = b.dataset.id;
+    const after = b.nextElementSibling || b.previousElementSibling;
+    hiddenFocus = { shown: id, next: after ? after.dataset.id : null };
+    await setHidden((S.settings.hidden || []).filter((x) => x !== id));
+    toast('ok', `${game(id).name} is back in the library`);
+  }));
+  // Once the game just shown has left the list, move focus to its neighbour (or Done).
+  if (hiddenFocus && !hidden.some((g) => g.id === hiddenFocus.shown)) {
+    Nav.focus((hiddenFocus.next && $(`.unhide[data-id="${hiddenFocus.next}"]`)) || $('#set-close'));
+    hiddenFocus = null;
+  }
 }
 
 // ------------------------------------------------------------ launcher self-update
@@ -498,7 +546,7 @@ function toast(kind, text) {
 
 // ------------------------------------------------------------ input wiring
 function cycle(step) {
-  const ids = S.games.map((g) => g.id);
+  const ids = shown().map((g) => g.id);
   const i = (ids.indexOf(selectedId) + step + ids.length) % ids.length;
   const cur = Nav.current();
   const onCard = !cur || cur.classList.contains('card');
@@ -559,12 +607,13 @@ $('#win-close').onclick = () => launcher.win('close');
 // ------------------------------------------------------------ main-process events
 function applyState(next) {
   S = next;
-  if (!game(selectedId)) selectedId = S.games[0].id;
+  if (!game(selectedId) || game(selectedId).hidden) selectedId = (shown()[0] || S.games[0]).id;
   buildShelf();
   for (const g of S.games) updateCard(g);
   renderShelfSummary();
   renderDetails();
   renderHints();
+  renderHiddenList();
 }
 
 launcher.onState((st) => { applyState(st); renderSelf(st.self); });

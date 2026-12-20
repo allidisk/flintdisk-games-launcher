@@ -51,6 +51,12 @@ controller while a game has focus.
   the portable copy replaces its own file, the installed copy runs the new installer silently.
 - Games that update themselves (G-Fighter, Arena Cards, ...) still work. The launcher just offers the update too.
 
+## Hiding games
+
+Pick **Hide from library** in a game's Options menu (Y / M) to take it off the shelf. It stays installed,
+and **Update all** skips it. Settings lists hidden games; select one to bring it back. Each machine
+remembers its own hidden games.
+
 ## Age-restricted games
 
 A game with `ageGate` in `src/catalog.js` asks the player to confirm their age the first time they
