@@ -73,8 +73,10 @@ module.exports = [
     accent: '#7ab8f0',
     dim: 0.62, // the rink art is very bright
     platforms: {
-      win32: { kind: 'manifest', asset: /^manifest\.json$/i, exe: 'Bingit Hockey.exe' },
-      linux: { kind: 'manifest', asset: /^manifest-linux\.json$/i, exe: 'BingitHockey.x86_64' },
+      // Each release has the loose files with a manifest (sha256 per file) and, since 0.67.8, the whole
+      // game in one archive. New installs take the archive; updates fetch only the files that changed.
+      win32: { kind: 'manifest', asset: /^manifest\.json$/i, full: { kind: 'zip', asset: /^Bingit_Hockey_Windows\.zip$/i }, exe: 'Bingit Hockey.exe' },
+      linux: { kind: 'manifest', asset: /^manifest-linux\.json$/i, full: { kind: 'targz', asset: /^Bingit_Hockey_Linux\.tar\.gz$/i }, exe: 'BingitHockey.x86_64' },
     },
     selfUpdates: true,
   },

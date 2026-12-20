@@ -165,6 +165,12 @@ function pickAsset(game, release) {
   if (!plat || !release || !release.assets) return null;
   return release.assets.find((a) => plat.asset.test(a.name)) || null;
 }
+// The whole-game archive a manifest game also ships, if any.
+function pickFull(game, release) {
+  const plat = platformOf(game);
+  if (!plat || !plat.full || !release || !release.assets) return null;
+  return release.assets.find((a) => plat.full.asset.test(a.name)) || null;
+}
 
 // ------------------------------------------------------------------ catalog state for the UI
 const latest = {}; // id -> { release, asset, error, checkedAt, offline }
@@ -182,7 +188,8 @@ function gameView(game) {
   const rel = l.release || null;
   const job = jobs.find((j) => j.id === game.id);
   const installedTag = inst ? inst.tag : null;
-  const updateAvailable = !!(inst && rel && l.asset && rel.tag !== installedTag);
+  const full = pickFull(game, rel);
+  const updateAvailable = !!(inst && rel && (l.asset || full) && rel.tag !== installedTag);
   return {
     id: game.id,
     name: game.name,
@@ -201,7 +208,7 @@ function gameView(game) {
     installed: inst ? { version: displayVersion(inst.tag, game), tag: inst.tag, installedAt: inst.installedAt, playSeconds: inst.playSeconds || 0, lastPlayed: inst.lastPlayed || null, sizeBytes: inst.sizeBytes || 0 } : null,
     latest: rel ? {
       version: displayVersion(rel.tag, game), tag: rel.tag, name: rel.name, prerelease: rel.prerelease, publishedAt: rel.publishedAt,
-      size: l.asset ? l.asset.size : 0, hasAsset: !!l.asset,
+      size: full ? full.size : l.asset ? l.asset.size : 0, hasAsset: !!(l.asset || full),
     } : null,
     checkError: l.error || null,
     checkedAt: l.checkedAt || null,
@@ -413,7 +420,8 @@ async function install(game, job) {
   if (!l || !l.release) { await checkAll(); l = latest[game.id]; }
   if (!l || !l.release) throw new Error('No release found');
   const { release, asset } = l;
-  if (!asset) throw new Error('This release has no download for your system');
+  const full = pickFull(game, release);
+  if (!asset && !full) throw new Error('This release has no download for your system');
   if (running.has(game.id)) throw new Error('Close the game before updating it');
 
   const dest = gameDir(game.id);
@@ -423,7 +431,8 @@ async function install(game, job) {
 
   try {
     if (plat.kind === 'manifest') {
-      await installManifest(game, release, asset, dest, work, job);
+      if (asset) await installManifest(game, release, asset, full, plat.full, dest, work, job);
+      else await installArchive(full, plat.full.kind, dest, work, job); // archive only, no file list
     } else if (plat.kind === 'exe') {
       await downloadTo(asset.url, path.join(work, asset.name), job, 0, asset.size || null);
       progress(job, 'install');
@@ -431,17 +440,7 @@ async function install(game, job) {
       await fsp.rm(path.join(dest, asset.name), { force: true });
       await fsp.rename(path.join(work, asset.name), path.join(dest, asset.name));
     } else {
-      const archive = path.join(work, asset.name);
-      await downloadTo(asset.url, archive, job, 0, asset.size || null);
-      if (job.abort.signal.aborted) throw new Error('cancelled');
-      progress(job, 'extract');
-      const out = path.join(work, 'files');
-      await fsp.mkdir(out, { recursive: true });
-      if (plat.kind === 'targz') await tar.x({ file: archive, cwd: out });
-      else await extractZip(archive, { dir: out });
-      await fsp.rm(archive, { force: true });
-      progress(job, 'install');
-      await mergeInto(await unwrapSingleFolder(out), dest);
+      await installArchive(asset, plat.kind, dest, work, job);
     }
   } finally {
     await fsp.rm(work, { recursive: true, force: true }).catch(() => {});
@@ -462,8 +461,27 @@ async function install(game, job) {
   writeGameShortcut(game);
 }
 
-// Bingit Hockey ships loose files plus a manifest with each file's sha256; fetch only what changed.
-async function installManifest(game, release, asset, dest, work, job) {
+// Download a zip or tar.gz and merge it over the game folder (files the game made itself are kept).
+async function installArchive(asset, kind, dest, work, job) {
+  const archive = path.join(work, asset.name);
+  await downloadTo(asset.url, archive, job, 0, asset.size || null);
+  if (job.abort.signal.aborted) throw new Error('cancelled');
+  progress(job, 'extract');
+  const out = path.join(work, 'files');
+  await fsp.rm(out, { recursive: true, force: true });
+  await fsp.mkdir(out, { recursive: true });
+  if (kind === 'targz') await tar.x({ file: archive, cwd: out });
+  else await extractZip(archive, { dir: out });
+  await fsp.rm(archive, { force: true });
+  progress(job, 'install');
+  await mergeInto(await unwrapSingleFolder(out), dest);
+}
+
+// Bingit Hockey ships loose files plus a manifest with each file's sha256, and the whole game in one
+// archive. Only the files that changed are fetched, unless the archive is the smaller download (a new
+// install) or some loose file is missing from the release; then the archive is used, and checked
+// against the manifest afterwards.
+async function installManifest(game, release, asset, full, fullPlat, dest, work, job) {
   progress(job, 'verify');
   const res = await httpGet(asset.url, { signal: job.abort.signal });
   if (!res.ok) throw new Error(`Could not read the file list (${res.status})`);
@@ -481,6 +499,18 @@ async function installManifest(game, release, asset, dest, work, job) {
     if (!ok) need.push(f);
   }
   const total = need.reduce((s, f) => s + (f.size || 0), 0);
+  const looseMissing = need.some((f) => !byName.has(f.asset));
+  if (full && need.length && (full.size < total || looseMissing)) {
+    await installArchive(full, fullPlat.kind, dest, work, job);
+    progress(job, 'verify');
+    for (const f of manifest.files) {
+      const target = path.join(dest, f.path);
+      const st = await fsp.stat(target).catch(() => null);
+      if (!st || st.size !== f.size || (await sha256File(target)) !== f.sha256) throw new Error(`${f.path} did not match its checksum`);
+    }
+    progress(job, 'install', full.size, full.size);
+    return;
+  }
   let done = 0;
   for (const f of need) {
     const a = byName.get(f.asset);
