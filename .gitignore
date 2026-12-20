@@ -1,0 +1,6 @@
+node_modules/
+dist/
+tools/.tmp/
+# Raw art copied from the games' own (some private) projects stays local; only the fonts are shared.
+tools/art-src/*
+!tools/art-src/fonts/

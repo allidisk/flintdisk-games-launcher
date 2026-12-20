@@ -1,0 +1,73 @@
+# Flintdisk Games Launcher
+
+Downloads, updates and starts Flintdisk games straight from their **public GitHub releases**.
+No GitHub sign-in is needed on any machine. Works with a mouse, the keyboard, or a controller.
+
+![Launcher](screenshot.png)
+
+## Using it
+
+Download from the [latest release](../../releases/latest):
+
+- **Portable:** `Flintdisk-Games-Launcher-<version>-portable.exe`. Runs from anywhere, nothing to install.
+- **Installer:** `Flintdisk-Games-Launcher-<version>-setup.exe`. Adds a Start menu shortcut.
+
+Windows may warn that it comes from an unknown publisher, because it is not signed.
+
+Games go to `%USERPROFILE%\Flintdisk Games` (change it in Settings). The folder holds a
+`library.json` recording what's installed, so you can move or copy the whole folder.
+
+| Controller | Keyboard | Does |
+|---|---|---|
+| D-pad / left stick | Arrows | Move |
+| A | Enter | Play / Install / Update |
+| B | Esc | Back |
+| X | N | Patch notes |
+| Y | M | Options (folder, reinstall, uninstall, GitHub) |
+| LB / RB | Q / E | Previous / next game |
+| Menu | S | Settings |
+| View | F11 | Full screen |
+| | F5 | Check for updates |
+
+Button labels switch to PlayStation symbols for PlayStation controllers. The launcher ignores the
+controller while a game has focus.
+
+## How it works
+
+- Update checks use the public GitHub API, and send the last ETag so unchanged repos don't count
+  against the 60 checks an hour GitHub gives signed-out users. If that limit runs out, it reads the
+  public release pages instead.
+- Each game takes its newest stable release; repos with only pre-releases (G-Kart, Project Hop) get the newest pre-release.
+- Zip and tar.gz releases are unpacked over the existing folder, so files the game created itself are kept.
+- Bingit Hockey uses its release `manifest.json`, so only changed files are downloaded and each is checked against its sha256.
+- Games that update themselves (G-Fighter, Arena Cards, ...) still work. The launcher just offers the update too.
+
+## Adding a game
+
+Add an entry to `src/catalog.js` (repo, which asset to download per OS, which program to run), then
+add art in `tools/make-art.js` and run:
+
+```
+npx electron tools/make-art.js
+node tools/finish-art.js
+```
+
+That writes `src/games/<id>/cover.jpg`, `thumb.jpg` and `logo.png`. The finished art is in the repo.
+The raw source art (`tools/art-src`, copied from the games' own projects) is not, apart from the fonts,
+so copy it back from those projects before re-running the art script.
+
+## Fonts
+
+Fredoka and Nunito (SIL Open Font License), Silkscreen (SIL OFL), Kenney Future (CC0, see its
+license file) and Old English Five (see its EULA). Each license sits next to its font.
+
+## Building
+
+```
+npm install
+npm start          # run from source
+npm run dist       # portable exe + installer in dist/
+```
+
+The NSIS installer step fails when the project sits in a folder with a very long path. Build from a
+short path (e.g. `C:\src\flintdisk-launcher`) if that happens.

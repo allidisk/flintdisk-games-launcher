@@ -1,0 +1,511 @@
+/* global Nav, launcher */
+const $ = (s, root = document) => root.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const ICON = {
+  play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></svg>',
+  download: '<svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>',
+  update: '<svg viewBox="0 0 24 24"><path d="M12 19V7m0 0-5 5m5-5 5 5M5 3h14"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  notes: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+  more: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  folder: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  github: '<svg viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5a3 3 0 0 0-.9-2.4c3-.3 6.1-1.5 6.1-6.6a5.2 5.2 0 0 0-1.4-3.6 4.8 4.8 0 0 0-.1-3.6s-1.1-.3-3.7 1.4a12.6 12.6 0 0 0-6.6 0C5.8 1.5 4.7 1.8 4.7 1.8a4.8 4.8 0 0 0-.1 3.6A5.2 5.2 0 0 0 3.2 9c0 5.1 3.1 6.3 6.1 6.6a3 3 0 0 0-.9 2.4V22"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/></svg>',
+  repair: '<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  pad: '<svg viewBox="0 0 24 24"><path d="M7 9h4M9 7v4M15.5 9.5h.01M18 8h.01M6.3 5h11.4a3 3 0 0 1 3 2.6l1 7.2a2.8 2.8 0 0 1-5 2.2L15 15H9l-1.7 2a2.8 2.8 0 0 1-5-2.2l1-7.2A3 3 0 0 1 6.3 5z"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+};
+
+// ------------------------------------------------------------ formatting
+function bytes(n) {
+  if (!n) return '';
+  const u = ['B', 'KB', 'MB', 'GB'];
+  let i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return `${n >= 100 || i === 0 ? Math.round(n) : n.toFixed(1)} ${u[i]}`;
+}
+function ago(iso) {
+  if (!iso) return '';
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 60) return 'just now';
+  const m = s / 60, h = m / 60, d = h / 24;
+  if (m < 60) return `${Math.round(m)} min ago`;
+  if (h < 24) return `${Math.round(h)} h ago`;
+  if (d < 2) return 'yesterday';
+  if (d < 30) return `${Math.round(d)} days ago`;
+  return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function duration(sec) {
+  if (!sec) return '';
+  const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+  return h ? `${h} h ${m} min` : `${Math.max(1, m)} min`;
+}
+function eta(job) {
+  if (!job.speed || !job.total) return '';
+  const s = (job.total - job.received) / job.speed;
+  if (!isFinite(s) || s < 0) return '';
+  return s < 60 ? `${Math.ceil(s)} s left` : `${Math.ceil(s / 60)} min left`;
+}
+function inkFor(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 150 ? '#170f1c' : '#ffffff';
+}
+
+// ------------------------------------------------------------ state
+let S = null;
+let selectedId = localStorage.getItem('selected') || null;
+const game = (id) => S && S.games.find((g) => g.id === id);
+const selected = () => game(selectedId) || (S && S.games[0]);
+
+// ------------------------------------------------------------ shelf
+const shelf = $('#shelf');
+const cards = new Map();
+
+function buildShelf() {
+  for (const g of S.games) {
+    if (cards.has(g.id)) continue;
+    const el = document.createElement('button');
+    el.className = 'card';
+    el.dataset.focus = '';
+    el.dataset.id = g.id;
+    el.dataset.navUp = '#actions .btn';
+    el.innerHTML = `<img class="thumb" src="${g.art.thumb}" alt="" loading="lazy"><div class="fade"></div><img class="clogo" src="${g.art.logo}" alt="${esc(g.name)}"><div class="badge" hidden></div><div class="cbar" hidden><i></i></div>`;
+    el.addEventListener('navfocus', () => select(g.id));
+    el.addEventListener('click', () => select(g.id));
+    el.addEventListener('dblclick', () => primaryAction());
+    shelf.appendChild(el);
+    cards.set(g.id, el);
+  }
+}
+
+function updateCard(g) {
+  const el = cards.get(g.id);
+  if (!el) return;
+  el.classList.toggle('selected', g.id === selectedId);
+  el.classList.toggle('not-installed', !g.installed);
+  el.style.setProperty('--accent', g.accent);
+  const badge = $('.badge', el);
+  let html = '', cls = '';
+  if (g.running) { html = 'PLAYING'; cls = 'run'; }
+  else if (g.job) { html = g.job.queued ? 'QUEUED' : g.job.phase === 'download' && g.job.total ? `${Math.floor((g.job.received / g.job.total) * 100)}%` : 'INSTALLING'; }
+  else if (g.updateAvailable) { html = `${ICON.update}UPDATE`; cls = 'update'; }
+  else if (g.installed) { html = ICON.check; cls = 'ok'; }
+  else if (!g.supported) { html = ICON.lock; }
+  badge.hidden = !html;
+  badge.className = 'badge ' + cls;
+  badge.innerHTML = html;
+  const bar = $('.cbar', el);
+  bar.hidden = !(g.job && !g.job.queued);
+  if (g.job && g.job.total) $('i', bar).style.width = `${(g.job.received / g.job.total) * 100}%`;
+}
+
+function renderShelfSummary() {
+  const installed = S.games.filter((g) => g.installed).length;
+  const updates = S.games.filter((g) => g.updateAvailable).length;
+  $('#shelf-summary').textContent = `${S.games.length} games · ${installed} installed${updates ? ` · ${updates} update${updates > 1 ? 's' : ''}` : ''}`;
+  const btn = $('#btn-update-all');
+  btn.hidden = updates < 2;
+  $('#update-count').textContent = updates;
+}
+
+// ------------------------------------------------------------ hero / details
+let bgFront = $('#bg-a'), bgBack = $('#bg-b');
+let shownId = null;
+
+function setBackground(src) {
+  if (bgFront.getAttribute('src') === src) return;
+  bgBack.onload = () => {
+    bgBack.classList.add('show');
+    bgFront.classList.remove('show');
+    [bgFront, bgBack] = [bgBack, bgFront];
+  };
+  bgBack.src = src;
+}
+
+function select(id) {
+  if (!game(id)) return;
+  const changed = id !== selectedId;
+  selectedId = id;
+  localStorage.setItem('selected', id);
+  for (const g of S.games) updateCard(g);
+  if (changed || shownId !== id) renderDetails(true);
+}
+
+function statusText(g) {
+  const bits = [];
+  if (g.installed && g.installed.playSeconds) bits.push(`Played ${duration(g.installed.playSeconds)}`);
+  if (g.installed && g.installed.lastPlayed) bits.push(`last played ${ago(g.installed.lastPlayed)}`);
+  if (g.checkError && g.checkError !== 'No release yet') bits.push(g.checkError === 'Offline' ? 'Offline: showing the last known versions' : 'Could not reach GitHub: showing the last known versions');
+  return bits.join(' · ');
+}
+
+function metaChips(g) {
+  const c = [];
+  c.push(`<span class="chip accent">${esc(g.genre)}</span>`);
+  if (g.rating) c.push(`<span class="chip rating">${esc(g.rating)}</span>`);
+  if (g.installed) {
+    if (g.updateAvailable) c.push(`<span class="chip warn">Installed <b>${esc(g.installed.version)}</b></span><span class="chip ok">New <b>${esc(g.latest.version)}</b></span>`);
+    else c.push(`<span class="chip ok">${ICON.check}Installed <b>${esc(g.installed.version)}</b></span>`);
+  } else if (g.latest) c.push(`<span class="chip">Version <b>${esc(g.latest.version)}</b></span>`);
+  if (g.latest && g.latest.prerelease) c.push('<span class="chip warn">Early access</span>');
+  if (g.latest && g.latest.publishedAt && !g.final) c.push(`<span class="chip">${ICON.clock}${esc(ago(g.latest.publishedAt))}</span>`);
+  if (g.final) c.push('<span class="chip">Final release</span>');
+  const size = g.installed && g.installed.sizeBytes ? g.installed.sizeBytes : g.latest && g.latest.size;
+  if (size) c.push(`<span class="chip">${bytes(size)}</span>`);
+  return c.join('');
+}
+
+// Decide what the buttons are; the signature avoids rebuilding (and losing focus) on every tick.
+function actionsFor(g) {
+  const list = [];
+  if (!g.supported) list.push({ role: 'primary', cls: 'primary', icon: ICON.lock, label: 'Not on this system', disabled: true });
+  else if (g.job) list.push({ role: 'primary', cls: 'primary busy', icon: ICON.x, label: g.job.queued ? 'Queued · Cancel' : 'Cancel', hint: 'Cancel', run: () => launcher.cancel(g.id) });
+  else if (g.running) list.push({ role: 'primary', cls: 'primary busy', icon: ICON.play, label: 'Playing', disabled: true });
+  else if (g.updateAvailable) {
+    list.push({ role: 'primary', cls: 'primary update', icon: ICON.update, label: 'Update', hint: 'Update', run: () => launcher.install(g.id) });
+    list.push({ role: 'play', cls: '', icon: ICON.play, label: 'Play', hint: 'Play', run: () => doPlay(g.id) });
+  } else if (g.installed) list.push({ role: 'primary', cls: 'primary', icon: ICON.play, label: 'Play', hint: 'Play', run: () => doPlay(g.id) });
+  else if (g.latest && g.latest.hasAsset) list.push({ role: 'primary', cls: 'primary', icon: ICON.download, label: 'Install', hint: 'Install', run: () => launcher.install(g.id) });
+  else list.push({ role: 'primary', cls: 'primary', icon: ICON.clock, label: g.checkError === 'No release yet' ? 'Coming soon' : 'Unavailable', disabled: true });
+  if (g.latest) list.push({ role: 'notes', cls: 'square', icon: ICON.notes, title: 'Patch notes', hint: 'Patch notes', run: () => openNotes(g.id) });
+  list.push({ role: 'more', cls: 'square', icon: ICON.more, title: 'More options', hint: 'Options', run: () => openMenu(g.id) });
+  return list;
+}
+
+let actionsSig = '';
+function renderActions(g) {
+  const list = actionsFor(g);
+  const sig = g.id + '|' + list.map((a) => `${a.role}:${a.label || ''}:${a.cls}:${!!a.disabled}`).join('|');
+  if (sig === actionsSig) return;
+  actionsSig = sig;
+  const box = $('#actions');
+  const cur = Nav.current();
+  const hadFocus = cur && box.contains(cur) ? cur.dataset.role : null;
+  box.innerHTML = '';
+  for (const a of list) {
+    const b = document.createElement('button');
+    b.className = 'btn ' + a.cls;
+    b.dataset.role = a.role;
+    b.dataset.focus = '';
+    b.dataset.navDown = '.card.selected';
+    if (a.hint) b.dataset.hint = a.hint;
+    if (a.title) b.title = a.title;
+    b.disabled = !!a.disabled;
+    b.innerHTML = a.icon + (a.label ? `<span>${esc(a.label)}</span>` : '');
+    if (a.run) b.addEventListener('click', () => a.run());
+    box.appendChild(b);
+  }
+  if (hadFocus) {
+    const again = $(`[data-role="${hadFocus}"]`, box) || $('.btn:not([disabled])', box);
+    if (again) Nav.focus(again); else Nav.focus(cards.get(g.id));
+  }
+  renderHints();
+}
+
+function renderProgress(g) {
+  const box = $('#progress');
+  const job = g.job;
+  box.hidden = !job;
+  if (!job) return;
+  const bar = $('.bar', box);
+  const pct = job.total ? (job.received / job.total) * 100 : 0;
+  const indeterminate = job.queued || job.phase !== 'download' || !job.total;
+  bar.classList.toggle('indeterminate', indeterminate);
+  $('#progress-fill').style.width = `${pct}%`;
+  const label = job.queued ? 'Waiting for other downloads' : { download: job.update ? 'Downloading update' : 'Downloading', extract: 'Unpacking', install: 'Installing', verify: 'Checking files' }[job.phase] || 'Working';
+  $('#progress-label').textContent = label + (job.phase === 'download' && job.total ? ` · ${Math.floor(pct)}%` : '');
+  $('#progress-numbers').textContent = job.phase === 'download' && job.total ? `${bytes(job.received)} of ${bytes(job.total)}${job.speed ? ` · ${bytes(job.speed)}/s` : ''}${eta(job) ? ` · ${eta(job)}` : ''}` : '';
+}
+
+function renderDetails(animate = false) {
+  const g = selected();
+  if (!g) return;
+  const root = document.documentElement;
+  root.style.setProperty('--accent', g.accent);
+  root.style.setProperty('--accent-ink', inkFor(g.accent));
+  if (shownId !== g.id) {
+    shownId = g.id;
+    setBackground(g.art.cover);
+    document.documentElement.style.setProperty('--bg-dim', g.art.dim);
+    $('#game-logo').src = g.art.logo;
+    $('#game-logo').alt = g.name;
+    if (animate) { const d = $('#details'); d.classList.remove('swap'); void d.offsetWidth; d.classList.add('swap'); }
+  }
+  $('#game-meta').innerHTML = metaChips(g);
+  $('#game-blurb').textContent = g.blurb;
+  const notes = [...g.notes];
+  if (g.selfUpdates && g.installed) notes.push('This game can also update itself from its own menu.');
+  $('#game-notes').innerHTML = notes.map((n) => `<div>${esc(n)}</div>`).join('');
+  renderActions(g);
+  renderProgress(g);
+  $('#status-line').textContent = statusText(g);
+}
+
+// ------------------------------------------------------------ actions
+function primaryAction() {
+  const b = $('#actions [data-role="primary"]');
+  if (b && !b.disabled) b.click();
+}
+async function doPlay(id) {
+  try { await launcher.play(id); toast('info', `Starting ${game(id).name}…`); } catch (e) { toast('error', e.message); }
+}
+
+// ------------------------------------------------------------ modals
+const layer = $('#modal-layer'), modal = $('#modal');
+let returnFocus = null;
+let modalOnClose = null;
+
+function openModal(html, { onClose, focus } = {}) {
+  returnFocus = Nav.current();
+  modal.innerHTML = html;
+  layer.hidden = false;
+  Nav.setScope(modal);
+  modalOnClose = onClose || null;
+  const first = (focus && $(focus, modal)) || $('[data-focus]', modal);
+  if (first) Nav.focus(first);
+  renderHints();
+}
+function closeModal() {
+  if (layer.hidden) return false;
+  layer.hidden = true;
+  modal.innerHTML = '';
+  Nav.setScope(null);
+  if (modalOnClose) modalOnClose();
+  if (returnFocus && returnFocus.isConnected) Nav.focus(returnFocus);
+  else Nav.focus(cards.get(selectedId));
+  renderHints();
+  return true;
+}
+layer.addEventListener('mousedown', (e) => { if (e.target === layer) closeModal(); });
+
+// Release notes arrive as Markdown (API) or HTML (fallback); both are reduced to a few safe tags.
+function mdToHtml(md) {
+  const inline = (s) => esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|\W)[*_]([^*_]+)[*_](?=\W|$)/g, '$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a data-href="$2">$1</a>');
+  const out = [];
+  let list = false;
+  for (const raw of md.replace(/\r/g, '').split('\n')) {
+    const line = raw.trimEnd();
+    const li = line.match(/^\s*[-*+]\s+(.*)$/);
+    if (li) { if (!list) { out.push('<ul>'); list = true; } out.push(`<li>${inline(li[1])}</li>`); continue; }
+    if (list) { out.push('</ul>'); list = false; }
+    const h = line.match(/^(#{1,4})\s+(.*)$/);
+    if (h) out.push(`<h${h[1].length + 1}>${inline(h[2])}</h${h[1].length + 1}>`);
+    else if (line.trim()) out.push(`<p>${inline(line)}</p>`);
+  }
+  if (list) out.push('</ul>');
+  return out.join('');
+}
+function sanitizeHtml(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const ok = new Set(['P', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'STRONG', 'B', 'EM', 'I', 'CODE', 'BR', 'A']);
+  const walk = (node) => {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === 1) {
+        walk(child);
+        if (!ok.has(child.tagName)) { child.replaceWith(...child.childNodes); continue; }
+        const href = child.tagName === 'A' ? child.getAttribute('href') : null;
+        for (const a of [...child.attributes]) child.removeAttribute(a.name);
+        if (href && /^https:\/\//.test(href)) child.dataset.href = href;
+      } else if (child.nodeType !== 3) child.remove();
+    }
+  };
+  walk(doc.body);
+  return doc.body.innerHTML;
+}
+
+async function openNotes(id) {
+  const g = game(id);
+  let notes = null;
+  try { notes = await launcher.releaseNotes(id); } catch {}
+  const body = !notes || !notes.body.trim() ? '<p class="empty">No patch notes for this release.</p>' : notes.format === 'html' ? sanitizeHtml(notes.body) : mdToHtml(notes.body);
+  openModal(`
+    <header><img src="${g.art.logo}" alt=""><div><h3>${esc(notes ? notes.name : g.name)}</h3><div class="sub">${notes ? esc(ago(notes.publishedAt)) : ''}</div></div></header>
+    <div class="body notes-body" id="notes-scroll">${body}</div>
+    <footer><button class="btn" data-focus id="notes-gh" data-hint="Open">${ICON.github}<span>All releases</span></button><button class="btn primary" data-focus id="notes-close" data-hint="Close">Close</button></footer>`, { focus: '#notes-close' });
+  $('#notes-close').onclick = closeModal;
+  $('#notes-gh').onclick = () => launcher.openReleases(id);
+  modal.querySelectorAll('[data-href]').forEach((a) => a.addEventListener('click', () => launcher.openUrl(a.dataset.href)));
+}
+
+function openMenu(id) {
+  const g = game(id);
+  const items = [];
+  if (g.installed && !g.job) {
+    items.push({ id: 'folder', icon: ICON.folder, label: 'Open game folder', sub: 'See the files on this computer', run: () => launcher.openFolder(id) });
+    items.push({ id: 'repair', icon: ICON.repair, label: 'Reinstall latest version', sub: 'Downloads the newest release again over your copy', run: () => launcher.install(id) });
+  }
+  items.push({ id: 'gh', icon: ICON.github, label: 'View releases on GitHub', sub: g.repo, run: () => launcher.openReleases(id) });
+  if (g.installed) items.push({ id: 'uninstall', icon: ICON.trash, label: 'Uninstall', sub: 'Removes the game folder', danger: true, run: () => confirmUninstall(id) });
+  openModal(`
+    <header><img src="${g.art.logo}" alt=""><div><h3>${esc(g.name)}</h3><div class="sub">${g.installed ? `Installed ${esc(g.installed.version)}` : 'Not installed'}</div></div></header>
+    <div class="body"><div class="menu">${items.map((it) => `<button class="menu-item ${it.danger ? 'danger' : ''}" data-focus data-item="${it.id}" data-hint="Select">${it.icon}<span>${esc(it.label)}<small>${esc(it.sub)}</small></span></button>`).join('')}</div></div>
+    <footer><button class="btn" data-focus id="menu-close" data-hint="Close">Close</button></footer>`);
+  for (const it of items) $(`[data-item="${it.id}"]`, modal).onclick = () => { if (it.id !== 'uninstall') closeModal(); it.run(); };
+  $('#menu-close').onclick = closeModal;
+}
+
+function confirmUninstall(id) {
+  const g = game(id);
+  openModal(`
+    <header><img src="${g.art.logo}" alt=""><div><h3>Uninstall ${esc(g.name)}?</h3></div></header>
+    <div class="body"><p style="margin:0;color:#ddd8ec;line-height:1.55">This deletes the game's folder from this computer. Most games keep their saves elsewhere, so they should still be there if you install it again. You can reinstall it any time.</p></div>
+    <footer><button class="btn" data-focus id="un-no" data-hint="Keep">Keep it</button><button class="btn danger" data-focus id="un-yes" data-hint="Uninstall">${ICON.trash}<span>Uninstall</span></button></footer>`, { focus: '#un-no' });
+  $('#un-no').onclick = closeModal;
+  $('#un-yes').onclick = async () => {
+    closeModal();
+    try { await launcher.uninstall(id); toast('ok', `${g.name} uninstalled`); } catch (e) { toast('error', e.message); }
+  };
+}
+
+function openSettings() {
+  const s = S.settings;
+  const row = (key, title, desc) => `<div class="setting"><div class="txt"><b>${title}</b><span>${desc}</span></div><button class="toggle ${s[key] ? 'on' : ''}" data-focus data-key="${key}" data-hint="Toggle" role="switch" aria-checked="${!!s[key]}"></button></div>`;
+  openModal(`
+    <header><img src="flintdisk-mark.png" alt="" style="height:38px"><div><h3>Settings</h3><div class="sub">Flintdisk Games Launcher ${esc(S.version)}</div></div></header>
+    <div class="body">
+      ${row('minimizeOnPlay', 'Minimize while playing', 'Gets out of the way when a game starts and comes back when it closes.')}
+      ${row('autoUpdate', 'Update games automatically', 'Downloads new versions of installed games as soon as they come out.')}
+      ${row('startFullscreen', 'Start in full screen', 'Good for the couch. Toggle any time with F11 or the View button.')}
+      <div class="setting"><div class="txt"><b>Games folder</b><span id="games-dir">${esc(s.gamesDir)}</span></div>
+        <button class="btn square" data-focus id="dir-open" title="Open folder" data-hint="Open">${ICON.folder}</button>
+        <button class="btn" data-focus id="dir-change" data-hint="Change">Change</button></div>
+      <div class="about">Games come straight from their public GitHub releases, so there's nothing to sign in to.${S.apiLimited ? ' GitHub\'s hourly limit for update checks has been reached; the launcher is reading the release pages instead until it resets.' : ''}</div>
+    </div>
+    <footer><button class="btn primary" data-focus id="set-close" data-hint="Close">Done</button></footer>`);
+  modal.querySelectorAll('.toggle').forEach((t) => (t.onclick = async () => {
+    const on = !t.classList.contains('on');
+    t.classList.toggle('on', on);
+    t.setAttribute('aria-checked', on);
+    await launcher.setSettings({ [t.dataset.key]: on });
+  }));
+  $('#dir-open').onclick = () => launcher.openFolder(null);
+  $('#dir-change').onclick = async () => {
+    try { const ns = await launcher.chooseGamesDir(); $('#games-dir').textContent = ns.gamesDir; } catch (e) { toast('error', e.message); }
+  };
+  $('#set-close').onclick = closeModal;
+}
+
+// ------------------------------------------------------------ hints & toasts
+let padConnected = false;
+function renderHints() {
+  const cur = Nav.current();
+  const inModal = !layer.hidden;
+  const h = [];
+  const accept = cur && cur.dataset.hint ? cur.dataset.hint : cur && cur.classList.contains('card') ? (($('#actions [data-role="primary"]') || {}).dataset || {}).hint || 'Select' : 'Select';
+  h.push(`<span class="hint">${Nav.glyph('accept')}${esc(accept)}</span>`);
+  if (inModal) h.push(`<span class="hint">${Nav.glyph('back')}Back</span>`);
+  else {
+    const g = selected();
+    if (g && g.latest) h.push(`<span class="hint">${Nav.glyph('notes')}Patch notes</span>`);
+    h.push(`<span class="hint">${Nav.glyph('more')}Options</span>`);
+    h.push(`<span class="hint">${Nav.glyph('prev')}${Nav.glyph('next')}Switch game</span>`);
+    h.push(`<span class="hint">${Nav.glyph('menu')}Settings</span>`);
+  }
+  h.push('<span class="sp"></span>');
+  if (padConnected) h.push(`<span class="pad-name">${ICON.pad}Controller ready</span>`);
+  $('#hints').innerHTML = h.join('');
+}
+
+function toast(kind, text) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + kind;
+  t.textContent = text;
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, 3800);
+}
+
+// ------------------------------------------------------------ input wiring
+function cycle(step) {
+  const ids = S.games.map((g) => g.id);
+  const i = (ids.indexOf(selectedId) + step + ids.length) % ids.length;
+  const cur = Nav.current();
+  const onCard = !cur || cur.classList.contains('card');
+  select(ids[i]);
+  if (onCard) Nav.focus(cards.get(ids[i]));
+  else { const p = $('#actions .btn:not([disabled])'); if (p) Nav.focus(p); }
+}
+
+Nav.on('back', () => {
+  if (closeModal()) return;
+  const cur = Nav.current();
+  if (!cur || !cur.classList.contains('card')) Nav.focus(cards.get(selectedId));
+});
+Nav.on('accept', (cur) => {
+  if (cur && cur.classList.contains('card')) { select(cur.dataset.id); primaryAction(); return true; }
+  return false;
+});
+Nav.on('prev', () => { if (layer.hidden) cycle(-1); });
+Nav.on('next', () => { if (layer.hidden) cycle(1); });
+Nav.on('notes', () => { if (!layer.hidden) return; const g = selected(); if (g && g.latest) openNotes(g.id); });
+Nav.on('more', () => { if (layer.hidden) openMenu(selectedId); });
+Nav.on('menu', () => { if (layer.hidden) openSettings(); else closeModal(); });
+Nav.on('refresh', () => refresh());
+Nav.on('fullscreen', () => launcher.win('fullscreen'));
+Nav.on('scroll', (dy) => { const sc = $('#notes-scroll') || $('.modal .body'); if (!layer.hidden && sc) sc.scrollBy({ top: dy }); });
+// In the patch notes, up/down scroll the text before leaving it.
+const scrollFirst = (dy) => () => {
+  const sc = $('#notes-scroll');
+  if (!sc || layer.hidden) return false;
+  const before = sc.scrollTop;
+  sc.scrollBy({ top: dy });
+  return sc.scrollTop !== before;
+};
+Nav.on('pre-up', scrollFirst(-120));
+Nav.on('pre-down', scrollFirst(120));
+Nav.on('padConnected', () => { padConnected = true; renderHints(); toast('info', 'Controller connected'); });
+Nav.on('padDisconnected', () => { padConnected = [...navigator.getGamepads()].some(Boolean); renderHints(); });
+Nav.onModeChange(() => renderHints());
+document.addEventListener('navfocus', () => renderHints());
+
+async function refresh() {
+  $('#btn-refresh').classList.add('spin');
+  try { await launcher.check(); } catch (e) { toast('error', e.message); }
+}
+
+$('#btn-refresh').onclick = refresh;
+$('#btn-settings').onclick = openSettings;
+$('#btn-update-all').onclick = () => launcher.updateAll();
+$('#btn-refresh').dataset.navDown = '#actions .btn';
+$('#btn-settings').dataset.navDown = '#actions .btn';
+$('#btn-update-all').dataset.navDown = '#actions .btn';
+$('#win-min').onclick = () => launcher.win('min');
+$('#win-max').onclick = () => launcher.win('max');
+$('#win-close').onclick = () => launcher.win('close');
+
+// ------------------------------------------------------------ main-process events
+function applyState(next) {
+  S = next;
+  if (!game(selectedId)) selectedId = S.games[0].id;
+  buildShelf();
+  for (const g of S.games) updateCard(g);
+  renderShelfSummary();
+  renderDetails();
+  renderHints();
+}
+
+launcher.onState((st) => applyState(st));
+launcher.onChecking((on) => { $('#checking').hidden = !on; if (!on) $('#btn-refresh').classList.remove('spin'); });
+launcher.onToast((t) => toast(t.kind, t.text));
+launcher.onWindow((w) => { if ('fullscreen' in w) document.body.classList.toggle('fullscreen', w.fullscreen); });
+launcher.onProgress((p) => {
+  const g = game(p.id);
+  if (!g) return;
+  g.job = { ...(g.job || {}), ...p, queued: false };
+  updateCard(g);
+  if (p.id === selectedId) { renderProgress(g); renderActions(g); }
+});
+
+launcher.state().then((st) => {
+  applyState(st);
+  Nav.focus(cards.get(selectedId));
+  padConnected = [...navigator.getGamepads()].some(Boolean);
+  renderHints();
+});

@@ -1,0 +1,158 @@
+// The games the launcher knows about. Every repo here is public, so nothing needs a GitHub sign-in.
+//
+// Per platform ("win32", "linux", "darwin") a game says how its release is shipped:
+//   kind "zip"      one .zip asset (matched by `asset`), unpacked into the game folder
+//   kind "targz"    one .tar.gz asset, unpacked into the game folder
+//   kind "exe"      one self-contained executable, downloaded as is
+//   kind "manifest" a JSON asset listing every file with its sha256 (Bingit Hockey); only
+//                   changed files are downloaded
+// `exe` names the program to start; when it is missing the launcher picks the biggest .exe.
+// `tagPrefix` lets several games share one repo (each game's releases start with its prefix).
+
+module.exports = [
+  {
+    id: 'g-fighter',
+    name: 'G-Fighter',
+    subtitle: 'Crossover Clash',
+    repo: 'allidisk/g-fighter-builds',
+    genre: 'Platform fighter',
+    blurb: 'The crossover platform fighter. Arcade, Versus and Training on one stage.',
+    accent: '#ffd23f',
+    platforms: {
+      win32: { kind: 'zip', asset: /^G-Fighter\.zip$/i, exe: 'G-Fighter.exe' },
+    },
+    selfUpdates: true,
+  },
+  {
+    id: 'arena-cards',
+    name: 'Arena Cards',
+    repo: 'allidisk/arena-cards-builds',
+    genre: 'Arena shooter',
+    blurb: 'A fast arena shooter. Win a round and everyone else picks a card that changes their gun or their movement. First to 5 round wins takes the match.',
+    notes: ['Online play needs Steam running. LAN play works without it.'],
+    accent: '#e8463a',
+    platforms: {
+      win32: { kind: 'zip', asset: /^ArenaCards\.zip$/i, exe: 'ArenaCards.exe' },
+      linux: { kind: 'targz', asset: /Linux\.tar\.gz$/i, exe: 'ArenaCards.x86_64' },
+      darwin: { kind: 'zip', asset: /macOS\.zip$/i, exe: '.app' },
+    },
+    selfUpdates: true,
+  },
+  {
+    id: 'grassroots',
+    name: 'Grassroots',
+    subtitle: 'formerly Project Seedling',
+    repo: 'allidisk/project-seedling-builds',
+    genre: 'Co-op adventure',
+    blurb: 'A co-op game about a tiny Captain and a hundred Sprouts.',
+    accent: '#7cc45a',
+    platforms: {
+      win32: { kind: 'zip', asset: /windows\.zip$/i, exe: 'Grassroots.exe' },
+    },
+    selfUpdates: true,
+  },
+  {
+    id: 'project-echo',
+    name: 'Project Echo',
+    repo: 'allidisk/echo-builds',
+    genre: 'Social deduction heist',
+    blurb: 'A social-deduction heist where the guards are blind and find their way by sound.',
+    notes: ['Start Steam before playing.'],
+    accent: '#7fe8ff',
+    platforms: {
+      win32: { kind: 'zip', asset: /^ProjectEcho\.zip$/i, exe: 'ProjectEcho.exe' },
+    },
+    selfUpdates: true,
+  },
+  {
+    id: 'bingit-hockey',
+    name: 'Bingit Hockey',
+    repo: 'allidisk/bingit-hockey-builds',
+    genre: 'Hockey deckbuilder',
+    blurb: 'A fast free-for-all hockey deckbuilder for 2 to 6 players. Everyone defends their own net, and a goal against you knocks you out. Last skater standing wins.',
+    accent: '#7ab8f0',
+    dim: 0.62, // the rink art is very bright
+    platforms: {
+      win32: { kind: 'manifest', asset: /^manifest\.json$/i, exe: 'Bingit Hockey.exe' },
+      linux: { kind: 'manifest', asset: /^manifest-linux\.json$/i, exe: 'BingitHockey.x86_64' },
+    },
+    selfUpdates: true,
+  },
+  {
+    id: 'small-round-world',
+    name: 'Small Round World',
+    repo: 'allidisk/small-round-world-builds',
+    genre: '3D platformer',
+    blurb: 'A planet-hopping collectathon. Kip, a silent shepherd, hops between tiny round planets collecting Hearts.',
+    accent: '#a9ef8f',
+    platforms: {
+      win32: { kind: 'zip', asset: /^SmallRoundWorld\.zip$/i, exe: 'SmallRoundWorld.exe' },
+    },
+    selfUpdates: true,
+  },
+  {
+    id: 'share-simulator',
+    name: 'Share Simulator',
+    repo: 'allidisk/share-simulator-builds',
+    genre: 'Party game',
+    blurb: 'A first-person party game for 2 to 6 friends round a coffee table.',
+    notes: ['Rated M: shows smoking openly.', 'Steam needs to be running to play online.'],
+    rating: 'M',
+    accent: '#ff9a4a',
+    platforms: {
+      win32: { kind: 'zip', asset: /^ShareSimulator.*\.zip$/i, exe: 'ShareSimulator.exe' },
+    },
+    selfUpdates: true,
+  },
+  {
+    id: 'g-kart',
+    name: 'G-Kart',
+    repo: 'allidisk/g-kart',
+    genre: 'Kart racer',
+    blurb: 'A cartoon crossover kart racer.',
+    accent: '#ffd23f',
+    platforms: {
+      win32: { kind: 'zip', asset: /Windows\.zip$/i },
+    },
+  },
+  {
+    id: 'project-hop',
+    name: 'Project Hop',
+    subtitle: 'Hippin It with Hop',
+    repo: 'allidisk/project-hop',
+    genre: 'Early demo',
+    blurb: 'Hop works the night shift at the library: mop the floors, sweep up, take out the trash, sort the books, and cut loose.',
+    accent: '#2bd99e',
+    platforms: {
+      win32: { kind: 'zip', asset: /Windows\.zip$/i },
+    },
+  },
+  {
+    id: 'arlo-1',
+    name: 'Arlo the Robot',
+    subtitle: '1993 · Windysoft',
+    repo: 'allidisk/arlo-builds',
+    tagPrefix: 'arlo1-',
+    genre: '16-bit action platformer',
+    blurb: 'A side-scrolling action platformer, made to look, sound and play like a real 1993 16-bit cartridge.',
+    accent: '#ff4a5a',
+    final: true,
+    platforms: {
+      win32: { kind: 'exe', asset: /^ArloTheRobot\.exe$/i, exe: 'ArloTheRobot.exe' },
+    },
+  },
+  {
+    id: 'arlo-2',
+    name: 'Arlo the Robot 2',
+    subtitle: '1994 · Windysoft',
+    repo: 'allidisk/arlo-builds',
+    tagPrefix: 'arlo2-',
+    genre: '16-bit action platformer',
+    blurb: 'The 1994 sequel. More zones, new moves, and a sidekick called Zip.',
+    accent: '#ffb02e',
+    final: true,
+    platforms: {
+      win32: { kind: 'exe', asset: /^ArloTheRobot2\.exe$/i, exe: 'ArloTheRobot2.exe' },
+    },
+  },
+];

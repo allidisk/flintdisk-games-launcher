@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'">
+  <title>Flintdisk Games</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- background art, two layers so changes cross-fade -->
+    <div class="backdrop"><img id="bg-a" class="bg show" alt=""><img id="bg-b" class="bg" alt=""><div class="shade"></div><div class="grain"></div></div>
+
+    <header class="titlebar">
+      <div class="brand">
+        <img src="flintdisk-mark.png" alt="" class="brand-mark">
+        <div class="brand-text"><b>FLINTDISK</b><span>GAMES</span></div>
+      </div>
+      <div class="drag"></div>
+      <div class="top-actions">
+        <button class="pill" id="btn-update-all" data-focus hidden><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg><span>Update all</span><em id="update-count">0</em></button>
+        <button class="icon-btn" id="btn-refresh" data-focus title="Check for updates (Y)"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+        <button class="icon-btn" id="btn-settings" data-focus title="Settings (Menu)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      </div>
+      <div class="win-ctl">
+        <button id="win-min" title="Minimize"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+        <button id="win-max" title="Maximize"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1"/></svg></button>
+        <button id="win-close" class="close" title="Close"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7m0-7-7 7"/></svg></button>
+      </div>
+    </header>
+
+    <main class="hero">
+      <section class="details" id="details">
+        <div class="logo-wrap"><img id="game-logo" alt=""></div>
+        <div class="meta" id="game-meta"></div>
+        <p class="blurb" id="game-blurb"></p>
+        <div class="notes" id="game-notes"></div>
+        <div class="actions" id="actions"></div>
+        <div class="progress" id="progress" hidden>
+          <div class="bar"><i id="progress-fill"></i></div>
+          <div class="progress-text"><span id="progress-label"></span><span id="progress-numbers"></span></div>
+        </div>
+        <div class="status-line" id="status-line"></div>
+      </section>
+    </main>
+
+    <nav class="shelf-wrap">
+      <div class="shelf-head"><h2>Library</h2><span id="shelf-summary"></span><span class="checking" id="checking" hidden><i></i>Checking for updates</span></div>
+      <div class="shelf" id="shelf"></div>
+    </nav>
+
+    <footer class="hints" id="hints"></footer>
+
+    <div class="toasts" id="toasts"></div>
+
+    <div class="modal-layer" id="modal-layer" hidden>
+      <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+    </div>
+  </div>
+  <script src="nav.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

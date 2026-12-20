@@ -1,0 +1,68 @@
+{
+  "name": "flintdisk-games-launcher",
+  "productName": "Flintdisk Games Launcher",
+  "version": "1.0.0",
+  "description": "Download, update and launch Flintdisk games from their public GitHub releases.",
+  "main": "src/main.js",
+  "author": "Flintdisk",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "art": "node tools/make-art.js",
+    "dist": "electron-builder --win portable nsis",
+    "dist:dir": "electron-builder --win dir"
+  },
+  "build": {
+    "appId": "com.flintdisk.gameslauncher",
+    "productName": "Flintdisk Games Launcher",
+    "artifactName": "Flintdisk-Games-Launcher-${version}-${target}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "portable": {
+      "artifactName": "Flintdisk-Games-Launcher-${version}-portable.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Flintdisk Games",
+      "artifactName": "Flintdisk-Games-Launcher-${version}-setup.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "build/icon.png",
+      "category": "Game"
+    },
+    "mac": {
+      "target": [
+        "zip"
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.games"
+    }
+  },
+  "dependencies": {
+    "extract-zip": "^2.0.1",
+    "tar": "^8.1.10"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "sharp": "^0.35.6"
+  }
+}
