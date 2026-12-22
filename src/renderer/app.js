@@ -20,6 +20,8 @@ const ICON = {
   film: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/></svg>',
   pause: '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.2"/></svg>',
   back10: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/><text x="12" y="15.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="currentColor" stroke="none">10</text></svg>',
+  prevT: '<svg viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M19 5v14L9 12z" fill="currentColor" stroke="none"/></svg>',
+  nextT: '<svg viewBox="0 0 24 24"><path d="M18 5v14"/><path d="M5 5v14l10-7z" fill="currentColor" stroke="none"/></svg>',
   fwd10: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/><text x="12" y="15.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="currentColor" stroke="none">10</text></svg>',
   lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
 };
@@ -210,7 +212,7 @@ function actionsFor(g) {
   } else if (g.installed) list.push({ role: 'primary', cls: 'primary', icon: ICON.play, label: 'Play', hint: 'Play', run: () => doPlay(g.id) });
   else if (g.latest && g.latest.hasAsset) list.push({ role: 'primary', cls: 'primary', icon: ICON.download, label: 'Install', hint: 'Install', run: () => launcher.install(g.id) });
   else list.push({ role: 'primary', cls: 'primary', icon: ICON.clock, label: g.checkError === 'No release yet' ? 'Coming soon' : 'Unavailable', disabled: true });
-  if (g.art.trailer) list.push({ role: 'trailer', cls: 'square', icon: ICON.film, title: 'Watch trailer', hint: 'Trailer', run: () => openTrailer(g.id) });
+  if (g.art.trailers.length) list.push({ role: 'trailer', cls: 'square', icon: ICON.film, title: g.art.trailers.length > 1 ? `Watch trailers (${g.art.trailers.length})` : 'Watch trailer', hint: g.art.trailers.length > 1 ? 'Trailers' : 'Trailer', run: () => openTrailer(g.id) });
   if (g.latest) list.push({ role: 'notes', cls: 'square', icon: ICON.notes, title: 'Patch notes', hint: 'Patch notes', run: () => openNotes(g.id) });
   list.push({ role: 'more', cls: 'square', icon: ICON.more, title: 'More options', hint: 'Options', run: () => openMenu(g.id) });
   return list;
@@ -416,17 +418,24 @@ async function hideGame(id) {
 
 // ------------------------------------------------------------ trailer player
 // A big modal with the video and a row of buttons, so a controller can play, pause and skip.
-function openTrailer(id) {
+// Games with more than one trailer get previous/next buttons too.
+function openTrailer(id, index = 0) {
   const g = game(id);
+  const list = g.art.trailers;
+  const n = list.length;
+  const t = list[index];
+  const many = n > 1;
   modal.classList.add('video');
   openModal(`
-    <div class="player"><video id="tv" src="${g.art.trailer}" autoplay playsinline preload="auto"></video>
+    <div class="player"><video id="tv" src="${t.src}" autoplay playsinline preload="auto"></video>
       <div class="vbar"><i id="tv-fill"></i></div></div>
     <footer class="vctl">
-      <div class="vtitle"><b>${esc(g.name)}</b><span id="tv-time">0:00</span></div>
+      <div class="vtitle"><b>${esc(g.name)}${many ? ` · ${esc(t.title)}` : ''}</b><span id="tv-time">${many ? `${index + 1} of ${n} · ` : ''}0:00</span></div>
+      ${many ? `<button class="btn square" data-focus id="tv-prev" title="Previous trailer" data-hint="Previous trailer">${ICON.prevT}</button>` : ''}
       <button class="btn square" data-focus id="tv-back" title="Back 10 seconds" data-hint="Back 10s">${ICON.back10}</button>
       <button class="btn primary" data-focus id="tv-play" data-hint="Pause">${ICON.pause}<span>Pause</span></button>
       <button class="btn square" data-focus id="tv-fwd" title="Forward 10 seconds" data-hint="Forward 10s">${ICON.fwd10}</button>
+      ${many ? `<button class="btn square" data-focus id="tv-next" title="Next trailer" data-hint="Next trailer">${ICON.nextT}</button>` : ''}
       <button class="btn" data-focus id="tv-close" data-hint="Close">Close</button>
     </footer>`, { focus: '#tv-play', onClose: () => modal.classList.remove('video') });
   const v = $('#tv');
@@ -442,7 +451,7 @@ function openTrailer(id) {
   const toggle = () => { if (v.ended) v.currentTime = 0; if (v.paused || v.ended) v.play(); else v.pause(); };
   v.addEventListener('timeupdate', () => {
     $('#tv-fill').style.width = `${(v.currentTime / (v.duration || 1)) * 100}%`;
-    $('#tv-time').textContent = `${fmt(v.currentTime)} / ${fmt(v.duration || 0)}`;
+    $('#tv-time').textContent = `${many ? `${index + 1} of ${n} · ` : ''}${fmt(v.currentTime)} / ${fmt(v.duration || 0)}`;
   });
   ['play', 'pause', 'ended'].forEach((e) => v.addEventListener(e, sync));
   v.addEventListener('click', toggle);
@@ -451,6 +460,12 @@ function openTrailer(id) {
   $('#tv-back').onclick = () => { v.currentTime = Math.max(0, v.currentTime - 10); };
   $('#tv-fwd').onclick = () => { v.currentTime = Math.min(v.duration || 0, v.currentTime + 10); };
   $('#tv-close').onclick = closeModal;
+  if (many) {
+    // Swap to another trailer in place; keep focus on the button that was pressed.
+    const go = (to, btn) => { v.pause(); v.removeAttribute('src'); v.load(); closeModal(); openTrailer(id, (to + n) % n); Nav.focus($(btn)); };
+    $('#tv-prev').onclick = () => go(index - 1, '#tv-prev');
+    $('#tv-next').onclick = () => go(index + 1, '#tv-next');
+  }
 }
 
 function confirmUninstall(id) {

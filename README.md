@@ -53,9 +53,10 @@ controller while a game has focus.
 
 ## Trailers
 
-A game with `trailer: true` in `src/catalog.js` gets a **Watch trailer** button that plays
-`src/games/<id>/trailer.mp4` (keep it around 20 MB: it ships inside the launcher). The player works with a
-controller: A plays or pauses, the buttons skip 10 seconds, B closes.
+A game with a `trailers` list in `src/catalog.js` (`[{ file, title }]`, files in `src/games/<id>/`) gets a
+**Watch trailer** button. Use 720p copies and keep each around 20 MB or less: they ship inside the launcher.
+The player works with a controller: A plays or pauses, the buttons skip 10 seconds, B closes. Games with more
+than one trailer also get previous and next buttons.
 
 ## Hiding games
 

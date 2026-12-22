@@ -22,6 +22,12 @@ module.exports = [
       win32: { kind: 'zip', asset: /^G-Fighter\.zip$/i, exe: 'G-Fighter.exe' },
     },
     selfUpdates: true,
+    // 720p copies of the trailers in g-fighter/build, in src/games/g-fighter/.
+    trailers: [
+      { file: 'trailer-launch.mp4', title: '1.0 launch trailer' },
+      { file: 'trailer-arlo.mp4', title: 'Arlo the Robot reveal' },
+      { file: 'trailer-teaser.mp4', title: 'Teaser' },
+    ],
   },
   {
     id: 'arena-cards',
@@ -40,7 +46,7 @@ module.exports = [
   },
   {
     id: 'grassroots',
-    trailer: true, // src/games/grassroots/trailer.mp4 (720p copy of the 1:28 trailer)
+    trailers: [{ file: 'trailer.mp4', title: 'Trailer' }], // 720p copy of the 1:28 trailer
     name: 'Grassroots',
     subtitle: 'formerly Project Seedling',
     repo: 'allidisk/project-seedling-builds',
