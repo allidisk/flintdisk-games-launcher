@@ -17,6 +17,10 @@ const ICON = {
   clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   pad: '<svg viewBox="0 0 24 24"><path d="M7 9h4M9 7v4M15.5 9.5h.01M18 8h.01M6.3 5h11.4a3 3 0 0 1 3 2.6l1 7.2a2.8 2.8 0 0 1-5 2.2L15 15H9l-1.7 2a2.8 2.8 0 0 1-5-2.2l1-7.2A3 3 0 0 1 6.3 5z"/></svg>',
   hide: '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10.4 10.4 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3.1 3.9M6.6 6.6C4 8.4 2.5 12 2.5 12S6 19 12 19a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+  film: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.2"/></svg>',
+  back10: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/><text x="12" y="15.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="currentColor" stroke="none">10</text></svg>',
+  fwd10: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/><text x="12" y="15.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="currentColor" stroke="none">10</text></svg>',
   lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
 };
 
@@ -206,6 +210,7 @@ function actionsFor(g) {
   } else if (g.installed) list.push({ role: 'primary', cls: 'primary', icon: ICON.play, label: 'Play', hint: 'Play', run: () => doPlay(g.id) });
   else if (g.latest && g.latest.hasAsset) list.push({ role: 'primary', cls: 'primary', icon: ICON.download, label: 'Install', hint: 'Install', run: () => launcher.install(g.id) });
   else list.push({ role: 'primary', cls: 'primary', icon: ICON.clock, label: g.checkError === 'No release yet' ? 'Coming soon' : 'Unavailable', disabled: true });
+  if (g.art.trailer) list.push({ role: 'trailer', cls: 'square', icon: ICON.film, title: 'Watch trailer', hint: 'Trailer', run: () => openTrailer(g.id) });
   if (g.latest) list.push({ role: 'notes', cls: 'square', icon: ICON.notes, title: 'Patch notes', hint: 'Patch notes', run: () => openNotes(g.id) });
   list.push({ role: 'more', cls: 'square', icon: ICON.more, title: 'More options', hint: 'Options', run: () => openMenu(g.id) });
   return list;
@@ -407,6 +412,45 @@ async function hideGame(id) {
     await setHidden([...(S.settings.hidden || []), id]);
     toast('ok', `${g.name} hidden. Bring it back from Settings.`);
   } catch (e) { toast('error', e.message); }
+}
+
+// ------------------------------------------------------------ trailer player
+// A big modal with the video and a row of buttons, so a controller can play, pause and skip.
+function openTrailer(id) {
+  const g = game(id);
+  modal.classList.add('video');
+  openModal(`
+    <div class="player"><video id="tv" src="${g.art.trailer}" autoplay playsinline preload="auto"></video>
+      <div class="vbar"><i id="tv-fill"></i></div></div>
+    <footer class="vctl">
+      <div class="vtitle"><b>${esc(g.name)}</b><span id="tv-time">0:00</span></div>
+      <button class="btn square" data-focus id="tv-back" title="Back 10 seconds" data-hint="Back 10s">${ICON.back10}</button>
+      <button class="btn primary" data-focus id="tv-play" data-hint="Pause">${ICON.pause}<span>Pause</span></button>
+      <button class="btn square" data-focus id="tv-fwd" title="Forward 10 seconds" data-hint="Forward 10s">${ICON.fwd10}</button>
+      <button class="btn" data-focus id="tv-close" data-hint="Close">Close</button>
+    </footer>`, { focus: '#tv-play', onClose: () => modal.classList.remove('video') });
+  const v = $('#tv');
+  const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const sync = () => {
+    const playing = !v.paused && !v.ended;
+    const b = $('#tv-play');
+    if (!b) return;
+    b.innerHTML = (playing ? ICON.pause : ICON.play) + `<span>${playing ? 'Pause' : v.ended ? 'Replay' : 'Play'}</span>`;
+    b.dataset.hint = playing ? 'Pause' : v.ended ? 'Replay' : 'Play';
+    renderHints();
+  };
+  const toggle = () => { if (v.ended) v.currentTime = 0; if (v.paused || v.ended) v.play(); else v.pause(); };
+  v.addEventListener('timeupdate', () => {
+    $('#tv-fill').style.width = `${(v.currentTime / (v.duration || 1)) * 100}%`;
+    $('#tv-time').textContent = `${fmt(v.currentTime)} / ${fmt(v.duration || 0)}`;
+  });
+  ['play', 'pause', 'ended'].forEach((e) => v.addEventListener(e, sync));
+  v.addEventListener('click', toggle);
+  $('.vbar', modal).addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); v.currentTime = ((e.clientX - r.left) / r.width) * (v.duration || 0); });
+  $('#tv-play').onclick = toggle;
+  $('#tv-back').onclick = () => { v.currentTime = Math.max(0, v.currentTime - 10); };
+  $('#tv-fwd').onclick = () => { v.currentTime = Math.min(v.duration || 0, v.currentTime + 10); };
+  $('#tv-close').onclick = closeModal;
 }
 
 function confirmUninstall(id) {

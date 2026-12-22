@@ -40,6 +40,7 @@ module.exports = [
   },
   {
     id: 'grassroots',
+    trailer: true, // src/games/grassroots/trailer.mp4 (720p copy of the 1:28 trailer)
     name: 'Grassroots',
     subtitle: 'formerly Project Seedling',
     repo: 'allidisk/project-seedling-builds',

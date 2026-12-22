@@ -51,6 +51,12 @@ controller while a game has focus.
   the portable copy replaces its own file, the installed copy runs the new installer silently.
 - Games that update themselves (G-Fighter, Arena Cards, ...) still work. The launcher just offers the update too.
 
+## Trailers
+
+A game with `trailer: true` in `src/catalog.js` gets a **Watch trailer** button that plays
+`src/games/<id>/trailer.mp4` (keep it around 20 MB: it ships inside the launcher). The player works with a
+controller: A plays or pauses, the buttons skip 10 seconds, B closes.
+
 ## Hiding games
 
 Pick **Hide from library** in a game's Options menu (Y / M) to take it off the shelf. It stays installed,

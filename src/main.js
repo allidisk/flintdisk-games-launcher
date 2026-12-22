@@ -206,7 +206,7 @@ function gameView(game) {
     selfUpdates: !!game.selfUpdates,
     hidden: (settings.hidden || []).includes(game.id),
     supported: !!plat,
-    art: { dim: game.dim || 1, cover: `../games/${game.id}/cover.jpg`, thumb: `../games/${game.id}/thumb.jpg`, logo: `../games/${game.id}/logo.png` },
+    art: { dim: game.dim || 1, cover: `../games/${game.id}/cover.jpg`, thumb: `../games/${game.id}/thumb.jpg`, logo: `../games/${game.id}/logo.png`, trailer: game.trailer ? `../games/${game.id}/trailer.mp4` : null },
     installed: inst ? { version: displayVersion(inst.tag, game), tag: inst.tag, installedAt: inst.installedAt, playSeconds: inst.playSeconds || 0, lastPlayed: inst.lastPlayed || null, sizeBytes: inst.sizeBytes || 0 } : null,
     latest: rel ? {
       version: displayVersion(rel.tag, game), tag: rel.tag, name: rel.name, prerelease: rel.prerelease, publishedAt: rel.publishedAt,
