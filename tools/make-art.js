@@ -339,9 +339,8 @@ logos['share-simulator'] = () => `<div style="padding:40px;font-family:Silk;line
   <div style="font-size:210px;color:#ffe7b8;text-shadow:10px 10px 0 #c8501e,20px 20px 0 rgba(0,0,0,.35)">SHARE</div>
   <div style="font-size:112px;color:#ffe7b8;text-shadow:6px 6px 0 #c8501e,12px 12px 0 rgba(0,0,0,.35);letter-spacing:4px">SIMULATOR</div></div>`;
 
-// The game's own title: Kenney Rocket in orange with a black outline.
-logos['plaza-chase'] = () => `<div style="padding:40px;font-family:KR;line-height:.95;text-align:left;color:#ff9e33;-webkit-text-stroke:14px #000;paint-order:stroke fill;filter:drop-shadow(10px 12px 0 rgba(0,0,0,.45))">
-  <div style="font-size:230px">PLAZA</div><div style="font-size:230px">CHASE</div></div>`;
+// The game's own title-screen logo (Titan One, orange with a plum outline), from chasegame/branding.
+logos['plaza-chase'] = () => `<img src="${u('plaza_chase_logo.png')}" style="display:block;width:1423px">`;
 
 logos['g-kart'] = () => `<div style="padding:40px;display:flex;align-items:center;gap:30px">
   <div style="font-family:OEF;font-size:330px;line-height:1;color:#ffd23f;text-shadow:10px 12px 0 #12123a">G-Kart</div></div>`;

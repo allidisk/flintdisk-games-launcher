@@ -1,7 +1,7 @@
 {
   "name": "flintdisk-games-launcher",
   "productName": "Flintdisk Games Launcher",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "Download, update and launch Flintdisk games from their public GitHub releases.",
   "main": "src/main.js",
   "author": "Flintdisk",

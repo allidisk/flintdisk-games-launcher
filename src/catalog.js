@@ -124,7 +124,7 @@ module.exports = [
     genre: 'Online chase',
     blurb: 'An online chase game for 2 to 8 friends. The Runner gets a 10-second head start; the Chasers get a hot/cold meter and a Spot ping to find them.',
     notes: ['Start Steam before playing to host or join Steam lobbies. Direct IP works without it.'],
-    accent: '#ff9e33',
+    accent: '#ff9f2e',
     platforms: {
       win32: { kind: 'zip', asset: /^PlazaChase-windows\.zip$/i, exe: 'PlazaChase.exe' },
       linux: { kind: 'targz', asset: /^PlazaChase-linux\.tar\.gz$/i, exe: 'PlazaChase.x86_64' },
