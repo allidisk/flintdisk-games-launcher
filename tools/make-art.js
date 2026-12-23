@@ -323,9 +323,10 @@ logos['grassroots'] = () => `<div style="padding:50px;position:relative">
   <div style="position:absolute;left:50px;top:50px;font-family:Fredoka;font-weight:700;font-size:250px;line-height:1;color:#7cc45a;-webkit-text-stroke:7px #2b2b2b;paint-order:stroke fill">Grassroots</div>
   <img src="${u('sprouts/basic.svg')}" style="position:absolute;right:10px;top:-40px;width:200px;height:200px;transform:rotate(12deg)"></div>`;
 
+// Safe & Sound (was Project Echo): the game's orb-and-rings mark stands in for the O.
 logos['project-echo'] = () => `<div style="padding:40px;display:flex;flex-direction:column;align-items:flex-start">
-  <div style="font-family:Nunito;font-weight:800;font-size:70px;letter-spacing:34px;color:#9fe9ff;margin-left:8px">PROJECT</div>
-  <div style="display:flex;align-items:center;font-family:Nunito;font-weight:1000;font-size:240px;line-height:.9;color:#fff;letter-spacing:6px;text-shadow:0 0 40px rgba(127,232,255,.55)">ECH<svg width="200" height="200" viewBox="-100 -100 200 200" style="margin-left:8px"><circle r="34" fill="#7fe8ff"/><circle r="58" fill="none" stroke="#fff" stroke-width="12"/><circle r="84" fill="none" stroke="#7fe8ff" stroke-width="10" opacity=".7"/></svg></div></div>`;
+  <div style="font-family:Nunito;font-weight:800;font-size:70px;letter-spacing:34px;color:#9fe9ff;margin-left:8px">SAFE &amp;</div>
+  <div style="display:flex;align-items:center;font-family:Nunito;font-weight:1000;font-size:240px;line-height:.9;color:#fff;letter-spacing:6px;text-shadow:0 0 40px rgba(127,232,255,.55)">S<svg width="200" height="200" viewBox="-100 -100 200 200" style="margin:0 6px"><circle r="34" fill="#7fe8ff"/><circle r="58" fill="none" stroke="#fff" stroke-width="12"/><circle r="84" fill="none" stroke="#7fe8ff" stroke-width="10" opacity=".7"/></svg>UND</div></div>`;
 
 logos['bingit-hockey'] = () => `<img src="${u('bingit_logo.png')}" style="display:block;width:1200px;filter:drop-shadow(0 8px 0 rgba(20,50,90,.45))">`;
 

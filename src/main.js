@@ -390,8 +390,10 @@ async function findExecutable(dir, wanted) {
     }
   }
   await walk(dir, 0);
-  if (wanted && wanted !== '.app') {
-    const hit = found.find((f) => f.name.toLowerCase() === wanted.toLowerCase());
+  // `wanted` is a file name or a list of them, best first.
+  for (const w of [].concat(wanted || [])) {
+    if (w === '.app') continue;
+    const hit = found.find((f) => f.name.toLowerCase() === w.toLowerCase());
     if (hit) return hit.p;
   }
   let pool;
@@ -622,6 +624,8 @@ function syncShortcuts() {
     const inst = library.games[g.id];
     if (inst && fs.existsSync(path.join(gameDir(g.id), inst.exe || ''))) writeGameShortcut(g);
     else removeGameShortcut(g);
+    // A renamed game: drop shortcuts made under its old name.
+    for (const old of g.oldNames || []) fs.rmSync(path.join(startMenuDir(), linkName({ name: old })), { force: true });
   }
 }
 

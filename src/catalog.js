@@ -59,15 +59,17 @@ module.exports = [
     selfUpdates: true,
   },
   {
-    id: 'project-echo',
-    name: 'Project Echo',
+    id: 'project-echo', // keeps its old id, so existing installs and settings carry over
+    name: 'Safe & Sound',
+    oldNames: ['Project Echo'], // renamed in 0.1.9; old Start menu shortcuts get cleaned up
     repo: 'allidisk/echo-builds',
     genre: 'Social deduction heist',
     blurb: 'A social-deduction heist where the guards are blind and find their way by sound.',
     notes: ['Start Steam before playing.'],
     accent: '#7fe8ff',
     platforms: {
-      win32: { kind: 'zip', asset: /^ProjectEcho\.zip$/i, exe: 'ProjectEcho.exe' },
+      // The download may be renamed to match the game; take either, and prefer the new exe if both are there.
+      win32: { kind: 'zip', asset: /^(SafeAndSound|ProjectEcho)\.zip$/i, exe: ['SafeAndSound.exe', 'ProjectEcho.exe'] },
     },
     selfUpdates: true,
   },
