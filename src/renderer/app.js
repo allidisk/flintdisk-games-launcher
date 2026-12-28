@@ -66,7 +66,7 @@ function inkFor(hex) {
 // ------------------------------------------------------------ state
 let S = null;
 let SELF = null; // launcher self-update status
-let selectedId = localStorage.getItem('selected') || null;
+let selectedId = localStorage.getItem('selected:' + (localStorage.getItem('tab') === 'downloads' ? 'downloads' : 'library')) || localStorage.getItem('selected') || null;
 const game = (id) => S && S.games.find((g) => g.id === id);
 const shown = () => (S ? S.games.filter((g) => !g.hidden) : []); // games on the shelf (not hidden)
 const selected = () => game(selectedId) || shown()[0];
@@ -81,12 +81,23 @@ const cards = new Map();
 let openGroup = localStorage.getItem('openGroup') || null;
 let heroFolder = null;
 const groupById = (id) => S && (S.groups || []).find((x) => x.id === id);
-const members = (gid) => shown().filter((g) => g.group === gid);
-const onShelf = (g) => !!g && !g.hidden && (openGroup ? g.group === openGroup : !g.group);
+// ------------------------------------------------------------ tabs: Library (installed games) and Downloads (the rest)
+// A game being downloaded stays in Downloads with its progress until it is installed, then moves to Library.
+let tab = localStorage.getItem('tab') === 'downloads' ? 'downloads' : 'library';
+const inTab = (g, t = tab) => (t === 'library') === !!g.installed;
+const tabCount = (t) => shown().filter((g) => inTab(g, t)).length;
+const emptyTab = () => !!S && !tabCount(tab);
+const members = (gid) => shown().filter((g) => g.group === gid && inTab(g));
+// A folder only shows when it holds two or more games in this tab; a lone game sits on the shelf by itself.
+const folderOn = (gid) => !!gid && members(gid).length >= 2;
+const inFolder = (g) => folderOn(g.group);
+const onShelf = (g) => !!g && !g.hidden && inTab(g) && (openGroup ? g.group === openGroup : !inFolder(g));
+let emptyCard = null;
 const folderCards = new Map();
 const backCards = new Map();
 const visibleCards = () => [...shelf.children].filter((el) => !el.hidden);
 function currentCard() {
+  if (emptyTab()) return emptyCard;
   if (heroFolder) return openGroup === heroFolder ? backCards.get(heroFolder) : folderCards.get(heroFolder);
   return cards.get(selectedId);
 }
@@ -105,6 +116,16 @@ function buildShelf() {
     el.addEventListener('dblclick', () => primaryAction());
     shelf.appendChild(el);
     cards.set(g.id, el);
+  }
+  if (!emptyCard) {
+    emptyCard = document.createElement('button');
+    emptyCard.className = 'card empty';
+    emptyCard.dataset.focus = '';
+    emptyCard.dataset.empty = '';
+    emptyCard.dataset.navUp = '#actions .btn';
+    emptyCard.innerHTML = `<div class="backin">${ICON.download}<b></b><small></small></div>`;
+    emptyCard.addEventListener('click', () => setTab(tab === 'library' ? 'downloads' : 'library'));
+    shelf.appendChild(emptyCard);
   }
   for (const gr of S.groups || []) {
     const first = S.games.find((g) => g.group === gr.id);
@@ -134,11 +155,12 @@ function buildShelf() {
 }
 
 function updateFolders() {
+  if (emptyCard) emptyCard.hidden = !emptyTab();
   for (const gr of S.groups || []) {
     const f = folderCards.get(gr.id), b = backCards.get(gr.id);
     if (!f) continue;
     const list = members(gr.id);
-    f.hidden = !!openGroup || !list.length;
+    f.hidden = !!openGroup || list.length < 2;
     b.hidden = openGroup !== gr.id;
     f.classList.toggle('selected', heroFolder === gr.id && !openGroup);
     b.classList.toggle('selected', heroFolder === gr.id && openGroup === gr.id);
@@ -151,8 +173,7 @@ function updateFolders() {
       f.dataset.sig = sig;
       $('.stack', f).innerHTML = top.map((g, i) => `<img src="${g.art.thumb}" alt="" style="--i:${top.length - 1 - i}">`).join('');
     }
-    const inst = list.filter((g) => g.installed).length;
-    $('small', f).textContent = `${list.length} game${list.length === 1 ? '' : 's'} · ${inst} installed`;
+    $('small', f).textContent = `${list.length} game${list.length === 1 ? '' : 's'}${tab === 'downloads' ? ' to download' : ''}`;
     const badge = $('.badge', f);
     const upd = list.filter((g) => g.updateAvailable).length;
     let html = '', cls = '';
@@ -177,7 +198,7 @@ function showFolder(gid) {
 
 function openFolder(gid) {
   const list = members(gid);
-  if (!list.length) return;
+  if (list.length < 2) return;
   openGroup = gid;
   localStorage.setItem('openGroup', gid);
   const pick = list.find((g) => g.id === selectedId) || list.find((g) => g.id === localStorage.getItem('last:' + gid)) || list[0];
@@ -203,7 +224,7 @@ function updateCard(g) {
   const el = cards.get(g.id);
   if (!el) return;
   el.hidden = !onShelf(g);
-  el.classList.toggle('selected', g.id === selectedId && !heroFolder);
+  el.classList.toggle('selected', g.id === selectedId && !heroFolder && !emptyTab());
   el.classList.toggle('not-installed', !g.installed);
   el.style.setProperty('--accent', g.accent);
   const badge = $('.badge', el);
@@ -223,12 +244,19 @@ function updateCard(g) {
 
 function renderShelfSummary() {
   const gr = openGroup && groupById(openGroup);
-  $('.shelf-head h2').innerHTML = gr ? `Library <i class="crumb">›</i> ${esc(gr.name)}` : 'Library';
-  const list = gr ? members(gr.id) : shown();
-  const installed = list.filter((g) => g.installed).length;
+  const t = (id, label) => `<button class="tab${tab === id ? ' on' : ''}" data-tab="${id}">${label}<em>${tabCount(id)}</em></button>`;
+  $('#tabs').innerHTML = `${Nav.glyph('tabPrev')}${t('library', 'Library')}${t('downloads', 'Downloads')}${Nav.glyph('tabNext')}`;
+  $('#crumb').innerHTML = gr ? `<i>›</i>${esc(gr.name)}` : '';
+  const list = (gr ? members(gr.id) : shown().filter((g) => inTab(g)));
   const updates = list.filter((g) => g.updateAvailable).length;
-  const nHidden = gr ? S.games.filter((g) => g.group === gr.id && g.hidden).length : S.games.length - list.length;
-  $('#shelf-summary').textContent = `${list.length} game${list.length === 1 ? '' : 's'}${nHidden ? ` (${nHidden} hidden)` : ''} · ${installed} installed${updates ? ` · ${updates} update${updates > 1 ? 's' : ''}` : ''}`;
+  const nHidden = S.games.filter((g) => g.hidden && inTab(g) && (!gr || g.group === gr.id)).length;
+  const busy = list.filter((g) => g.job && !g.installed).length;
+  const bits = [];
+  if (gr) bits.push(`${list.length} game${list.length === 1 ? '' : 's'}`);
+  if (nHidden) bits.push(`${nHidden} hidden`);
+  if (busy) bits.push(`${busy} downloading`);
+  if (updates) bits.push(`${updates} update${updates > 1 ? 's' : ''}`);
+  $('#shelf-summary').textContent = bits.join(' · ');
   const btn = $('#btn-update-all');
   btn.hidden = updates < 2;
   $('#update-count').textContent = updates;
@@ -283,6 +311,7 @@ function select(id) {
   selectedId = id;
   if (game(id).group) localStorage.setItem('last:' + game(id).group, id);   // where to land when the folder opens again
   localStorage.setItem('selected', id);
+  localStorage.setItem('selected:' + tab, id);
   for (const g of S.games) updateCard(g);
   updateFolders();
   if (changed || shownId !== id) renderDetails(true);
@@ -392,9 +421,8 @@ function renderFolderDetails(gr, animate) {
     if (animate) { const d = $('#details'); d.classList.remove('swap'); void d.offsetWidth; d.classList.add('swap'); }
   }
   const list = members(gr.id);
-  const inst = list.filter((g) => g.installed).length;
   const upd = list.filter((g) => g.updateAvailable).length;
-  $('#game-meta').innerHTML = `<span class="chip accent">${ICON.folder}Folder</span><span class="chip">${list.length} games</span><span class="chip${inst ? ' ok' : ''}">${inst} installed</span>${upd ? `<span class="chip warn">${upd} update${upd > 1 ? 's' : ''}</span>` : ''}`;
+  $('#game-meta').innerHTML = `<span class="chip accent">${ICON.folder}Folder</span><span class="chip${tab === 'library' ? ' ok' : ''}">${list.length} game${list.length === 1 ? '' : 's'} ${tab === 'library' ? 'installed' : 'to download'}</span>${upd ? `<span class="chip warn">${upd} update${upd > 1 ? 's' : ''}</span>` : ''}`;
   $('#game-blurb').textContent = gr.blurb;
   $('#game-notes').innerHTML = `<div>${list.map((g) => esc(g.name)).join(' · ')}</div>`;
   const open = openGroup === gr.id;
@@ -405,7 +433,33 @@ function renderFolderDetails(gr, animate) {
   $('#status-line').textContent = '';
 }
 
+function renderEmptyDetails() {
+  const lib = tab === 'library';
+  const key = 'empty:' + tab;
+  if (shownId !== key) {
+    shownId = key;
+    const pick = shown()[0];
+    if (pick) setBackground(pick.art.cover);
+    document.documentElement.style.setProperty('--bg-dim', 1.6);
+  }
+  document.documentElement.style.setProperty('--accent', '#ff8a3d');
+  document.documentElement.style.setProperty('--accent-ink', inkFor('#ff8a3d'));
+  $('#game-logo').removeAttribute('src');
+  $('#game-logo').alt = '';
+  $('#details').classList.add('empty');
+  $('#game-meta').innerHTML = `<h1 class="empty-title">${lib ? 'No games installed yet' : "You've got every game"}</h1>`;
+  $('#game-blurb').textContent = lib ? 'Pick one in Downloads and install it. It shows up here once it is ready to play.' : 'Everything is installed, so it all lives in your Library. New games show up here when they come out.';
+  $('#game-notes').innerHTML = '';
+  drawActions(key, [{ role: 'primary', cls: 'primary', icon: lib ? ICON.download : ICON.play, label: lib ? 'Browse Downloads' : 'Go to Library', hint: lib ? 'Downloads' : 'Library', run: () => setTab(lib ? 'downloads' : 'library') }]);
+  $('#progress').hidden = true;
+  $('#status-line').textContent = '';
+  const c = emptyCard;
+  if (c) { $('b', c).textContent = lib ? 'Nothing installed' : 'All installed'; $('small', c).textContent = lib ? 'Open Downloads' : 'Open Library'; }
+}
+
 function renderDetails(animate = false) {
+  if (emptyTab()) return renderEmptyDetails();
+  $('#details').classList.remove('empty');
   if (heroFolder && groupById(heroFolder)) return renderFolderDetails(groupById(heroFolder), animate);
   const g = selected();
   if (!g) return;
@@ -432,7 +486,7 @@ function renderDetails(animate = false) {
 
 // ------------------------------------------------------------ actions
 function primaryAction() {
-  if (heroFolder) { const b = $('#actions [data-role="primary"]'); if (b && !b.disabled) b.click(); return; }
+  if (heroFolder || emptyTab()) { const b = $('#actions [data-role="primary"]'); if (b && !b.disabled) b.click(); return; }
   if (!ageOk(game(selectedId))) return askAge(selectedId);
   const b = $('#actions [data-role="primary"]');
   if (b && !b.disabled) b.click();
@@ -726,6 +780,7 @@ async function selfButton() {
 // ------------------------------------------------------------ hints & toasts
 let padConnected = false;
 function renderHints() {
+  if (S) renderShelfSummary();   // the tab glyphs follow the input (keys or controller)
   const cur = Nav.current();
   const inModal = !layer.hidden;
   const h = [];
@@ -735,11 +790,12 @@ function renderHints() {
   else {
     const g = selected();
     if (openGroup) h.push(`<span class="hint">${Nav.glyph('back')}All games</span>`);
-    if (!heroFolder) {
+    if (!heroFolder && !emptyTab()) {
       if (g && g.latest) h.push(`<span class="hint">${Nav.glyph('notes')}Patch notes</span>`);
       h.push(`<span class="hint">${Nav.glyph('more')}Options</span>`);
     }
-    h.push(`<span class="hint">${Nav.glyph('prev')}${Nav.glyph('next')}Switch game</span>`);
+    if (!emptyTab()) h.push(`<span class="hint">${Nav.glyph('prev')}${Nav.glyph('next')}Switch game</span>`);
+    h.push(tab === 'library' ? `<span class="hint">${Nav.glyph('tabNext')}Downloads</span>` : `<span class="hint">${Nav.glyph('tabPrev')}Library</span>`);
     h.push(`<span class="hint">${Nav.glyph('menu')}Settings</span>`);
   }
   h.push('<span class="sp"></span>');
@@ -775,11 +831,15 @@ Nav.on('back', () => {
   else closeFolder();   // on the shelf inside a folder: back out to the library
 });
 Nav.on('accept', (cur) => {
+  if (cur && 'empty' in cur.dataset) { cur.click(); return true; }
   if (cur && cur.dataset.folder) { openFolder(cur.dataset.folder); return true; }
   if (cur && cur.dataset.back) { closeFolder(); return true; }
   if (cur && cur.classList.contains('card')) { select(cur.dataset.id); primaryAction(); return true; }
   return false;
 });
+$('#tabs').addEventListener('click', (ev) => { const b = ev.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+Nav.on('tabPrev', () => { if (layer.hidden) setTab('library'); });
+Nav.on('tabNext', () => { if (layer.hidden) setTab('downloads'); });
 Nav.on('prev', () => { if (layer.hidden) cycle(-1); });
 Nav.on('next', () => { if (layer.hidden) cycle(1); });
 Nav.on('notes', () => { if (!layer.hidden || heroFolder) return; const g = selected(); if (g && g.latest) openNotes(g.id); });
@@ -821,16 +881,59 @@ $('#win-max').onclick = () => launcher.win('max');
 $('#win-close').onclick = () => launcher.win('close');
 
 // ------------------------------------------------------------ main-process events
+const cardKey = (el) => el.dataset.id || (el.dataset.folder ? 'folder:' + el.dataset.folder : null);
+
+// After the games, the tab or a folder change, make sure the selection is something on the shelf: the game itself,
+// else its closed folder, else the nearest card to where it was (`order`: the shelf's cards before the change).
+function fixSelection(order = []) {
+  if (openGroup && !folderOn(openGroup)) { openGroup = null; localStorage.removeItem('openGroup'); }
+  if (heroFolder && (!folderOn(heroFolder) || openGroup)) heroFolder = openGroup && folderOn(heroFolder) ? heroFolder : null;
+  if (heroFolder) return;
+  const g = game(selectedId);
+  if (onShelf(g)) return;
+  if (g && !g.hidden && inTab(g) && inFolder(g) && !openGroup) { heroFolder = g.group; return; }
+  const ok = (k) => k && (k.startsWith('folder:') ? !openGroup && folderOn(k.slice(7)) : onShelf(game(k)));
+  const take = (k) => { if (k.startsWith('folder:')) heroFolder = k.slice(7); else selectedId = k; };
+  const i = order.indexOf(selectedId);
+  if (i >= 0) for (let d = 1; d < order.length; d++) for (const j of [i + d, i - d]) if (ok(order[j])) return take(order[j]);
+  const first = [...shelf.children].map(cardKey).find(ok) || (S.games.find(onShelf) || {}).id
+    || ((S.groups || []).find((gr) => !openGroup && folderOn(gr.id)) ? 'folder:' + (S.groups || []).find((gr) => folderOn(gr.id)).id : null);
+  if (first) take(first);
+}
+
+function setTab(t, keepId) {
+  if (!S || (t === tab && !keepId)) return;
+  if (!heroFolder && !emptyTab()) localStorage.setItem('selected:' + tab, selectedId);
+  tab = t;
+  localStorage.setItem('tab', t);
+  openGroup = null;
+  localStorage.removeItem('openGroup');
+  heroFolder = null;
+  const want = keepId || localStorage.getItem('selected:' + t);
+  if (want && game(want)) selectedId = want;
+  if (keepId && inFolder(game(keepId)) && inTab(game(keepId))) { openGroup = game(keepId).group; localStorage.setItem('openGroup', openGroup); }
+  fixSelection();
+  for (const g of S.games) updateCard(g);
+  updateFolders();
+  renderShelfSummary();
+  renderDetails(true);
+  renderHints();
+  shelf.scrollLeft = 0;
+  Nav.focus(currentCard());
+}
+
+let firstState = true;
 function applyState(next) {
+  const order = S ? [...shelf.children].filter((el) => !el.hidden).map(cardKey).filter(Boolean) : [];
+  const before = S && game(selectedId);
+  const follow = before && !before.installed && tab === 'downloads' && !heroFolder && layer.hidden;
   S = next;
-  if (openGroup && !members(openGroup).length) { openGroup = null; localStorage.removeItem('openGroup'); }
-  if (heroFolder && !members(heroFolder).length) heroFolder = null;
-  if (!game(selectedId) || game(selectedId).hidden) selectedId = (shown()[0] || S.games[0]).id;
-  if (!heroFolder && !onShelf(game(selectedId))) {
-    const g = game(selectedId);
-    if (g.group && !openGroup) heroFolder = g.group;   // its folder is closed: the folder is what's selected
-    else selectedId = (S.games.find(onShelf) || S.games[0]).id;
-  }
+  // A new machine with nothing installed starts on Downloads.
+  if (firstState) { firstState = false; if (!S.games.some((g) => g.installed && !g.hidden)) { tab = 'downloads'; localStorage.setItem('tab', tab); } }
+  // The game you were looking at finished installing: follow it to the Library, where Play is.
+  if (follow && game(before.id) && game(before.id).installed) { setTab('library', before.id); }
+  if (!game(selectedId) || game(selectedId).hidden) { const k = order.find((x) => !x.startsWith('folder:') && game(x) && !game(x).hidden); if (!k) selectedId = (shown()[0] || S.games[0]).id; }
+  fixSelection(order);
   buildShelf();
   for (const g of S.games) updateCard(g);
   updateFolders();

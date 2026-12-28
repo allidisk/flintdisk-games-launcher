@@ -21,6 +21,10 @@ The launcher keeps itself up to date from this repo's releases. A new version do
 background and goes in when you close the launcher, or straight away with **Restart to update**.
 Turn that off in Settings if you'd rather update by hand.
 
+The shelf has two tabs. **Library** holds the games you have installed; **Downloads** holds the rest. A game
+stays in Downloads with its progress while it installs, then moves to the Library (the launcher follows it there
+if you're looking at it). Uninstalling moves it back.
+
 Games go to `%USERPROFILE%\Flintdisk Games` (change it in Settings). The folder holds a
 `library.json` recording what's installed, so you can move or copy the whole folder.
 
@@ -32,6 +36,7 @@ Games go to `%USERPROFILE%\Flintdisk Games` (change it in Settings). The folder 
 | X | N | Patch notes |
 | Y | M | Options (folder, reinstall, uninstall, GitHub) |
 | LB / RB | Q / E | Previous / next game |
+| LT / RT | 1 / 2 | Library / Downloads |
 | Menu | S | Settings |
 | View | F11 | Full screen |
 | | F5 | Check for updates |
@@ -70,7 +75,7 @@ Games that belong together share one folder on the shelf (the four Arlo games, a
 A / Enter (or double-click it) to open it; B / Esc, or the **All games** card, goes back. The folder opens on the
 game you picked last, and the launcher remembers whether you left it open. A game joins a folder with
 `group` in `src/catalog.js`; the folders themselves (name, blurb, which games' art they use) are in
-`groups` at the end of that file. A folder whose games are all hidden leaves the shelf.
+`groups` at the end of that file. A folder only shows when it holds two or more games in that tab; a lone game sits on the shelf by itself.
 
 ## Age-restricted games
 

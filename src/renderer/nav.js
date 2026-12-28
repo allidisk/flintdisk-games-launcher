@@ -96,7 +96,7 @@
     ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
     Enter: 'accept', ' ': 'accept', Escape: 'back', Backspace: 'back',
     F5: 'refresh', F11: 'fullscreen', PageUp: 'prev', PageDown: 'next', q: 'prev', e: 'next',
-    n: 'notes', m: 'more', s: 'menu', Tab: null,
+    n: 'notes', m: 'more', s: 'menu', 1: 'tabPrev', 2: 'tabNext', Tab: null,
   };
   window.addEventListener('keydown', (ev) => {
     if (ev.target && /INPUT|TEXTAREA/.test(ev.target.tagName)) return;
@@ -114,7 +114,7 @@
   });
 
   // ---------------------------------------------------------- gamepads (standard mapping)
-  const BTN = { 0: 'accept', 1: 'back', 2: 'notes', 3: 'more', 4: 'prev', 5: 'next', 8: 'fullscreen', 9: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+  const BTN = { 0: 'accept', 1: 'back', 2: 'notes', 3: 'more', 4: 'prev', 5: 'next', 6: 'tabPrev', 7: 'tabNext', 8: 'fullscreen', 9: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
   const REPEAT_DELAY = 380, REPEAT_RATE = 95, DEAD = 0.5;
   const held = {}; // key -> { since, last }
   let prevPoll = 0, pollGap = 0; // a long gap between polls means frames were throttled: don't treat it as holding
@@ -169,11 +169,11 @@
   // ---------------------------------------------------------- button glyphs
   // Positions: south/east/west/north face buttons.
   const LABELS = {
-    xbox: { accept: ['A', 'xa'], back: ['B', 'xb'], notes: ['X', 'xx'], more: ['Y', 'xy'], prev: 'LB', next: 'RB', menu: '☰', fullscreen: '⧉' },
-    ps: { accept: ['✕', 'ps a'], back: ['○', 'ps b'], notes: ['□', 'ps x'], more: ['△', 'ps y'], prev: 'L1', next: 'R1', menu: 'OPT', fullscreen: 'SHR' },
-    nintendo: { accept: ['B', ''], back: ['A', ''], notes: ['Y', ''], more: ['X', ''], prev: 'L', next: 'R', menu: '+', fullscreen: '−' },
+    xbox: { accept: ['A', 'xa'], back: ['B', 'xb'], notes: ['X', 'xx'], more: ['Y', 'xy'], prev: 'LB', next: 'RB', tabPrev: 'LT', tabNext: 'RT', menu: '☰', fullscreen: '⧉' },
+    ps: { accept: ['✕', 'ps a'], back: ['○', 'ps b'], notes: ['□', 'ps x'], more: ['△', 'ps y'], prev: 'L1', next: 'R1', tabPrev: 'L2', tabNext: 'R2', menu: 'OPT', fullscreen: 'SHR' },
+    nintendo: { accept: ['B', ''], back: ['A', ''], notes: ['Y', ''], more: ['X', ''], prev: 'L', next: 'R', tabPrev: 'ZL', tabNext: 'ZR', menu: '+', fullscreen: '−' },
   };
-  const KEYS = { accept: 'Enter', back: 'Esc', notes: 'N', more: 'M', prev: 'Q', next: 'E', menu: 'S', fullscreen: 'F11', refresh: 'F5' };
+  const KEYS = { accept: 'Enter', back: 'Esc', notes: 'N', more: 'M', prev: 'Q', next: 'E', tabPrev: '1', tabNext: '2', menu: 'S', fullscreen: 'F11', refresh: 'F5' };
   Nav.glyph = (action) => {
     if (inputMode !== 'pad') return KEYS[action] ? `<span class="glyph key">${KEYS[action]}</span>` : '';
     const l = LABELS[padStyle][action];
