@@ -224,3 +224,24 @@ body.fullscreen .win-ctl { display: none; }
 .vctl { display: flex; align-items: center; gap: 12px; }
 .vctl .vtitle { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .vctl .vtitle span { color: var(--dim); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------ shelf folders */
+.card.folder { background: linear-gradient(160deg, #2c2140 0%, #15111f 100%); }
+.card.folder .stack { position: absolute; inset: 0; }
+.card.folder .stack img { position: absolute; width: 62%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; border: 2px solid rgba(255,255,255,.2);
+  box-shadow: 0 8px 16px -6px rgba(0,0,0,.8); top: calc(9% + var(--i) * 5%); right: calc(7% + var(--i) * 13%);
+  transform: rotate(calc(var(--i) * -6deg)); filter: brightness(calc(1 - var(--i) * .2)); z-index: calc(3 - var(--i)); transition: transform .35s var(--ease); }
+.card.folder.focused .stack img { transform: rotate(calc(var(--i) * -9deg)) translateX(calc(var(--i) * -6%)); }
+.card.folder .fade { z-index: 4; }
+.card.folder .flabel { position: absolute; left: 12px; right: 12px; bottom: 9px; z-index: 5; display: flex; flex-direction: column; gap: 2px; }
+.card.folder .flabel b { display: flex; align-items: center; gap: 7px; font-family: Fredoka; font-weight: 600; font-size: 17px; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+.card.folder .flabel b svg { width: 18px; height: 18px; color: var(--accent); flex: none; }
+.card.folder .flabel small { color: #cfc8e0; font-weight: 700; font-size: 12px; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+.card.folder .badge { z-index: 6; }
+.card.back { width: calc(var(--card-w) * .5); aspect-ratio: auto; height: calc(var(--card-w) * 9 / 16); background: rgba(255,255,255,.04); border: 2px dashed rgba(255,255,255,.2); box-shadow: none; }
+.card.back .backin { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 0 10px; }
+.card.back .backin svg { width: 30px; height: 30px; stroke-width: 2.4; color: var(--accent); margin-bottom: 4px; }
+.card.back .backin b { font-family: Fredoka; font-weight: 600; font-size: 16px; }
+.card.back .backin small { color: var(--dim); font-weight: 700; font-size: 12px; }
+.card.back.focused { border-color: transparent; }
+.shelf-head h2 .crumb { font-style: normal; color: var(--dim); margin: 0 4px; }

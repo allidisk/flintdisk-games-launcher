@@ -156,6 +156,7 @@ module.exports = [
   },
   {
     id: 'arlo-1',
+    group: 'arlo',
     name: 'Arlo the Robot',
     subtitle: '1993 · Windysoft',
     repo: 'allidisk/arlo-builds',
@@ -170,6 +171,7 @@ module.exports = [
   },
   {
     id: 'arlo-2',
+    group: 'arlo',
     name: 'Arlo the Robot 2',
     subtitle: '1994 · Windysoft',
     repo: 'allidisk/arlo-builds',
@@ -184,6 +186,7 @@ module.exports = [
   },
   {
     id: 'arlo-3',
+    group: 'arlo',
     name: 'Arlo the Robot 3',
     subtitle: '1995 · Windysoft',
     repo: 'allidisk/arlo-builds',
@@ -195,5 +198,33 @@ module.exports = [
     platforms: {
       win32: { kind: 'exe', asset: /^ArloTheRobot3\.exe$/i, exe: 'ArloTheRobot3.exe', fullscreenArg: '--fullscreen' },
     },
+  },
+  {
+    id: 'arlo-triple',
+    group: 'arlo',
+    name: 'Arlo Triple Attack',
+    subtitle: '3 games in 1 · Windysoft',
+    repo: 'allidisk/arlo-builds',
+    tagPrefix: 'triple-',
+    genre: '16-bit action platformer',
+    blurb: 'All three Arlo the Robot games on one cartridge, tuned up for newcomers: more lives, more checkpoints, healing in boss fights, and battery saves in every game.',
+    accent: '#ffd21e',
+    final: true,
+    platforms: {
+      win32: { kind: 'exe', asset: /^ArloTripleAttack\.exe$/i, exe: 'ArloTripleAttack.exe', fullscreenArg: '--fullscreen' },
+    },
+  },
+];
+
+// Folders on the shelf. A game with `group` sits in that folder instead of on the shelf itself; the folder takes
+// the place of its first game. `cover` and `logo` name the games whose art the folder borrows.
+module.exports.groups = [
+  {
+    id: 'arlo',
+    name: 'Arlo the Robot',
+    blurb: "Windysoft's 16-bit robot platformers: the 1993 original, its 1994 and 1995 sequels, and Arlo Triple Attack with all three on one cartridge.",
+    accent: '#ff4a5a',
+    cover: 'arlo-triple',
+    logo: 'arlo-1',
   },
 ];

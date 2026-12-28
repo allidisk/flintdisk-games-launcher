@@ -314,6 +314,19 @@ covers['arlo-3'] = () => {
   </div></div>`;
 };
 
+// Arlo Triple Attack: its manual cover's three panels (one per game, from each game's manual sprites), turned on their
+// side for a wide picture: Arlo 1, 2 and 3 from left to right, split by the same dark-and-yellow slanted cuts.
+covers['arlo-triple'] = () => {
+  const t = (f, css) => `<img src="${u('triple/' + f + '.png')}" style="position:absolute;image-rendering:pixelated;${css}">`;
+  const panel = (poly, inner) => `<div style="position:absolute;inset:0;overflow:hidden;clip-path:polygon(${poly})">${inner}</div>`;
+  return `<div class="stage" style="background:#0b0420">
+  ${panel('0 0, 720px 0, 560px 100%, 0 100%', t('a1_title_bg', 'left:-560px;top:0;height:1080px') + t('a1_arlo_big', 'left:40px;bottom:-30px;height:660px'))}
+  ${panel('720px 0, 1340px 0, 1180px 100%, 560px 100%', t('a2_title_bg', 'left:120px;top:0;height:1080px') + t('a2_arlo_big', 'left:600px;bottom:-30px;height:660px;transform:scaleX(-1)') + t('a2_zip', 'left:950px;bottom:60px;height:250px'))}
+  ${panel('1340px 0, 100% 0, 100% 100%, 1180px 100%', t('a3_t3_sky0', 'left:0;top:-200px;width:1920px') + t('a3_t3_city0', 'left:0;top:460px;width:1920px') + '<div style="position:absolute;left:0;right:0;top:1030px;bottom:0;background:#240048"></div>' + t('a3_t3_bl0', 'left:1262px;top:560px;height:126px') + t('a3_t3_arlo_stand', 'left:1330px;bottom:-60px;height:768px') + t('a3_t3_zip_stand', 'left:1640px;bottom:-40px;height:480px;transform:scaleX(-1)'))}
+  <svg style="position:absolute;inset:0" width="1920" height="1080"><g stroke="#0b0420" stroke-width="30"><path d="M720 -10 L560 1090 M1340 -10 L1180 1090"/></g><g stroke="#ffd21e" stroke-width="16"><path d="M720 -10 L560 1090 M1340 -10 L1180 1090"/></g></svg>
+  </div>`;
+};
+
 covers['project-hop'] = () => `<div class="stage"><img class="abs" src="${u('hop_cover.png')}" style="left:0;top:0;width:1920px;height:1080px;object-fit:cover"></div>`;
 
 // A shot of the game's own plaza, rendered in Godot from the Plaza Chase project (Kenney kits, CC0).
@@ -360,6 +373,10 @@ logos['g-kart'] = () => `<div style="padding:40px;display:flex;align-items:cente
 logos['arlo-1'] = () => `<img src="${u('arlo1_logo.png')}" style="display:block;width:1176px;image-rendering:pixelated">`;
 // Arlo 3: the logo as on the title screen and the manual cover (Title3Art letters + THE ROBOT bar), at 4x.
 logos['arlo-3'] = () => `<img src="${u('arlo3/logo.png')}" style="display:block;width:1280px;image-rendering:pixelated">`;
+// Arlo Triple Attack: the cart's own wordmark (manual new/logo.png) over THREE GREAT GAMES! as on the manual cover.
+logos['arlo-triple'] = () => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+  <img src="${u('triple/logo.png')}" style="display:block;width:1782px;image-rendering:pixelated">
+  <div style="font-family:Impact,sans-serif;font-style:italic;font-size:150px;line-height:1.1;letter-spacing:9px;color:#ffd21e;-webkit-text-stroke:26px #3a0006;paint-order:stroke fill">THREE GREAT GAMES!</div></div>`;
 logos['arlo-2'] = () => `<img src="${u('arlo2_logo.png')}" style="display:block;width:1432px;image-rendering:pixelated">`;
 logos['project-hop'] = () => `<img src="${u('hop_logo.png')}" style="display:block;width:1600px;filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 4px #fff)">`;
 

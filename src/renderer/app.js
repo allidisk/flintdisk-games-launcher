@@ -23,6 +23,7 @@ const ICON = {
   prevT: '<svg viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M19 5v14L9 12z" fill="currentColor" stroke="none"/></svg>',
   nextT: '<svg viewBox="0 0 24 24"><path d="M18 5v14"/><path d="M5 5v14l10-7z" fill="currentColor" stroke="none"/></svg>',
   fwd10: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/><text x="12" y="15.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="currentColor" stroke="none">10</text></svg>',
+  arrowLeft: '<svg viewBox="0 0 24 24"><path d="M19 12H5m0 0 6-6m-6 6 6 6"/></svg>',
   lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
 };
 
@@ -74,6 +75,22 @@ const selected = () => game(selectedId) || shown()[0];
 const shelf = $('#shelf');
 const cards = new Map();
 
+// ------------------------------------------------------------ folders (groups of games on the shelf)
+// A game with a group lives in that folder. Closed, the folder is one card; open, the shelf shows only its games,
+// after a Back card. The hero shows the folder's own page while its card (or its Back card) is selected.
+let openGroup = localStorage.getItem('openGroup') || null;
+let heroFolder = null;
+const groupById = (id) => S && (S.groups || []).find((x) => x.id === id);
+const members = (gid) => shown().filter((g) => g.group === gid);
+const onShelf = (g) => !!g && !g.hidden && (openGroup ? g.group === openGroup : !g.group);
+const folderCards = new Map();
+const backCards = new Map();
+const visibleCards = () => [...shelf.children].filter((el) => !el.hidden);
+function currentCard() {
+  if (heroFolder) return openGroup === heroFolder ? backCards.get(heroFolder) : folderCards.get(heroFolder);
+  return cards.get(selectedId);
+}
+
 function buildShelf() {
   for (const g of S.games) {
     if (cards.has(g.id)) continue;
@@ -89,13 +106,104 @@ function buildShelf() {
     shelf.appendChild(el);
     cards.set(g.id, el);
   }
+  for (const gr of S.groups || []) {
+    const first = S.games.find((g) => g.group === gr.id);
+    if (folderCards.has(gr.id) || !first) continue;
+    const f = document.createElement('button');
+    f.className = 'card folder';
+    f.dataset.focus = '';
+    f.dataset.folder = gr.id;
+    f.dataset.navUp = '#actions .btn';
+    f.innerHTML = `<div class="stack"></div><div class="fade"></div><div class="flabel"><b>${ICON.folder}${esc(gr.name)}</b><small></small></div><div class="badge" hidden></div>`;
+    f.addEventListener('navfocus', () => showFolder(gr.id));
+    f.addEventListener('click', () => showFolder(gr.id));
+    f.addEventListener('dblclick', () => openFolder(gr.id));
+    shelf.insertBefore(f, cards.get(first.id));
+    folderCards.set(gr.id, f);
+    const b = document.createElement('button');
+    b.className = 'card back';
+    b.dataset.focus = '';
+    b.dataset.back = gr.id;
+    b.dataset.navUp = '#actions .btn';
+    b.innerHTML = `<div class="backin">${ICON.arrowLeft}<b>All games</b><small>Leave ${esc(gr.name)}</small></div>`;
+    b.addEventListener('navfocus', () => showFolder(gr.id));
+    b.addEventListener('click', () => closeFolder());
+    shelf.prepend(b);
+    backCards.set(gr.id, b);
+  }
+}
+
+function updateFolders() {
+  for (const gr of S.groups || []) {
+    const f = folderCards.get(gr.id), b = backCards.get(gr.id);
+    if (!f) continue;
+    const list = members(gr.id);
+    f.hidden = !!openGroup || !list.length;
+    b.hidden = openGroup !== gr.id;
+    f.classList.toggle('selected', heroFolder === gr.id && !openGroup);
+    b.classList.toggle('selected', heroFolder === gr.id && openGroup === gr.id);
+    f.style.setProperty('--accent', gr.accent);
+    b.style.setProperty('--accent', gr.accent);
+    // The newest three games' covers, fanned like a stack, newest in front.
+    const top = list.slice(-3);
+    const sig = top.map((g) => g.id).join();
+    if (f.dataset.sig !== sig) {
+      f.dataset.sig = sig;
+      $('.stack', f).innerHTML = top.map((g, i) => `<img src="${g.art.thumb}" alt="" style="--i:${top.length - 1 - i}">`).join('');
+    }
+    const inst = list.filter((g) => g.installed).length;
+    $('small', f).textContent = `${list.length} game${list.length === 1 ? '' : 's'} · ${inst} installed`;
+    const badge = $('.badge', f);
+    const upd = list.filter((g) => g.updateAvailable).length;
+    let html = '', cls = '';
+    if (list.some((g) => g.running)) { html = 'PLAYING'; cls = 'run'; }
+    else if (list.some((g) => g.job)) html = 'INSTALLING';
+    else if (upd) { html = `${ICON.update}${upd > 1 ? upd + ' UPDATES' : 'UPDATE'}`; cls = 'update'; }
+    badge.hidden = !html;
+    badge.className = 'badge ' + cls;
+    badge.innerHTML = html;
+  }
+}
+
+function showFolder(gid) {
+  if (!groupById(gid)) return;
+  const changed = heroFolder !== gid;
+  heroFolder = gid;
+  for (const g of S.games) updateCard(g);
+  updateFolders();
+  if (changed) renderDetails(true);
+  renderHints();
+}
+
+function openFolder(gid) {
+  const list = members(gid);
+  if (!list.length) return;
+  openGroup = gid;
+  localStorage.setItem('openGroup', gid);
+  const pick = list.find((g) => g.id === selectedId) || list.find((g) => g.id === localStorage.getItem('last:' + gid)) || list[0];
+  heroFolder = null;
+  select(pick.id);
+  updateFolders();
+  renderShelfSummary();
+  Nav.focus(cards.get(pick.id));
+}
+
+function closeFolder() {
+  const gid = openGroup;
+  if (!gid) return false;
+  openGroup = null;
+  localStorage.removeItem('openGroup');
+  showFolder(gid);
+  renderShelfSummary();
+  Nav.focus(folderCards.get(gid));
+  return true;
 }
 
 function updateCard(g) {
   const el = cards.get(g.id);
   if (!el) return;
-  el.hidden = !!g.hidden;
-  el.classList.toggle('selected', g.id === selectedId);
+  el.hidden = !onShelf(g);
+  el.classList.toggle('selected', g.id === selectedId && !heroFolder);
   el.classList.toggle('not-installed', !g.installed);
   el.style.setProperty('--accent', g.accent);
   const badge = $('.badge', el);
@@ -114,10 +222,12 @@ function updateCard(g) {
 }
 
 function renderShelfSummary() {
-  const list = shown();
+  const gr = openGroup && groupById(openGroup);
+  $('.shelf-head h2').innerHTML = gr ? `Library <i class="crumb">›</i> ${esc(gr.name)}` : 'Library';
+  const list = gr ? members(gr.id) : shown();
   const installed = list.filter((g) => g.installed).length;
   const updates = list.filter((g) => g.updateAvailable).length;
-  const nHidden = S.games.length - list.length;
+  const nHidden = gr ? S.games.filter((g) => g.group === gr.id && g.hidden).length : S.games.length - list.length;
   $('#shelf-summary').textContent = `${list.length} game${list.length === 1 ? '' : 's'}${nHidden ? ` (${nHidden} hidden)` : ''} · ${installed} installed${updates ? ` · ${updates} update${updates > 1 ? 's' : ''}` : ''}`;
   const btn = $('#btn-update-all');
   btn.hidden = updates < 2;
@@ -154,7 +264,7 @@ function askAge(id) {
     onClose: () => {
       if (answered) return;
       // "No", B / Esc, or a click outside: go back to another game.
-      const ids = shown().map((x) => x.id);
+      const ids = S.games.filter(onShelf).map((x) => x.id);
       const i = ids.indexOf(id);
       const back = (lastClearId && lastClearId !== id && game(lastClearId)) ? lastClearId : (ids[i - 1] || ids[i + 1]);
       select(back);
@@ -166,12 +276,15 @@ function askAge(id) {
 }
 
 function select(id) {
-  if (!game(id) || game(id).hidden) return;
+  if (!onShelf(game(id))) return;
   if (ageOk(game(id))) lastClearId = id;
-  const changed = id !== selectedId;
+  const changed = id !== selectedId || !!heroFolder;
+  heroFolder = null;
   selectedId = id;
+  if (game(id).group) localStorage.setItem('last:' + game(id).group, id);   // where to land when the folder opens again
   localStorage.setItem('selected', id);
   for (const g of S.games) updateCard(g);
+  updateFolders();
   if (changed || shownId !== id) renderDetails(true);
   if (!ageOk(game(id))) askAge(id);
 }
@@ -220,8 +333,10 @@ function actionsFor(g) {
 
 let actionsSig = '';
 function renderActions(g) {
-  const list = actionsFor(g);
-  const sig = g.id + '|' + list.map((a) => `${a.role}:${a.label || ''}:${a.cls}:${!!a.disabled}`).join('|');
+  drawActions(g.id, actionsFor(g));
+}
+function drawActions(key, list) {
+  const sig = key + '|' + list.map((a) => `${a.role}:${a.label || ''}:${a.cls}:${!!a.disabled}`).join('|');
   if (sig === actionsSig) return;
   actionsSig = sig;
   const box = $('#actions');
@@ -243,7 +358,7 @@ function renderActions(g) {
   }
   if (hadFocus) {
     const again = $(`[data-role="${hadFocus}"]`, box) || $('.btn:not([disabled])', box);
-    if (again) Nav.focus(again); else Nav.focus(cards.get(g.id));
+    if (again) Nav.focus(again); else Nav.focus(currentCard());
   }
   renderHints();
 }
@@ -263,7 +378,35 @@ function renderProgress(g) {
   $('#progress-numbers').textContent = job.phase === 'download' && job.total ? `${bytes(job.received)} of ${bytes(job.total)}${job.speed ? ` · ${bytes(job.speed)}/s` : ''}${eta(job) ? ` · ${eta(job)}` : ''}` : '';
 }
 
+function renderFolderDetails(gr, animate) {
+  const root = document.documentElement;
+  root.style.setProperty('--accent', gr.accent);
+  root.style.setProperty('--accent-ink', inkFor(gr.accent));
+  const key = 'folder:' + gr.id;
+  if (shownId !== key) {
+    shownId = key;
+    setBackground(gr.art.cover);
+    root.style.setProperty('--bg-dim', gr.art.dim);
+    $('#game-logo').src = gr.art.logo;
+    $('#game-logo').alt = gr.name;
+    if (animate) { const d = $('#details'); d.classList.remove('swap'); void d.offsetWidth; d.classList.add('swap'); }
+  }
+  const list = members(gr.id);
+  const inst = list.filter((g) => g.installed).length;
+  const upd = list.filter((g) => g.updateAvailable).length;
+  $('#game-meta').innerHTML = `<span class="chip accent">${ICON.folder}Folder</span><span class="chip">${list.length} games</span><span class="chip${inst ? ' ok' : ''}">${inst} installed</span>${upd ? `<span class="chip warn">${upd} update${upd > 1 ? 's' : ''}</span>` : ''}`;
+  $('#game-blurb').textContent = gr.blurb;
+  $('#game-notes').innerHTML = `<div>${list.map((g) => esc(g.name)).join(' · ')}</div>`;
+  const open = openGroup === gr.id;
+  drawActions(key + (open ? ':open' : ''), [open
+    ? { role: 'primary', cls: 'primary', icon: ICON.arrowLeft, label: 'All games', hint: 'All games', run: () => closeFolder() }
+    : { role: 'primary', cls: 'primary', icon: ICON.folder, label: 'Open', hint: 'Open', run: () => openFolder(gr.id) }]);
+  $('#progress').hidden = true;
+  $('#status-line').textContent = '';
+}
+
 function renderDetails(animate = false) {
+  if (heroFolder && groupById(heroFolder)) return renderFolderDetails(groupById(heroFolder), animate);
   const g = selected();
   if (!g) return;
   const root = document.documentElement;
@@ -289,6 +432,7 @@ function renderDetails(animate = false) {
 
 // ------------------------------------------------------------ actions
 function primaryAction() {
+  if (heroFolder) { const b = $('#actions [data-role="primary"]'); if (b && !b.disabled) b.click(); return; }
   if (!ageOk(game(selectedId))) return askAge(selectedId);
   const b = $('#actions [data-role="primary"]');
   if (b && !b.disabled) b.click();
@@ -318,8 +462,8 @@ function closeModal() {
   modal.innerHTML = '';
   Nav.setScope(null);
   if (modalOnClose) modalOnClose();
-  if (returnFocus && returnFocus.isConnected) Nav.focus(returnFocus);
-  else Nav.focus(cards.get(selectedId));
+  if (returnFocus && returnFocus.isConnected && !returnFocus.closest('[hidden]')) Nav.focus(returnFocus);
+  else Nav.focus(currentCard());
   renderHints();
   return true;
 }
@@ -406,10 +550,14 @@ async function hideGame(id) {
   const rest = shown().filter((x) => x.id !== id);
   if (!rest.length) return toast('error', 'At least one game has to stay in the library');
   // Move the selection to a neighbour first, so the shelf never points at a hidden card.
-  const ids = shown().map((x) => x.id);
+  const ids = S.games.filter(onShelf).map((x) => x.id);
   const i = ids.indexOf(id);
-  const next = rest.find((x) => x.id === ids[i + 1]) || rest.find((x) => x.id === ids[i - 1]) || rest[0];
-  if (selectedId === id) { select(next.id); Nav.focus(cards.get(next.id)); }
+  const next = game(ids[i + 1]) || game(ids[i - 1]);
+  if (selectedId === id) {
+    if (next) { select(next.id); Nav.focus(cards.get(next.id)); }
+    else if (openGroup) closeFolder();   // the folder's last game: back out to the library
+    else { select(rest[0].id); Nav.focus(cards.get(rest[0].id)); }
+  }
   try {
     await setHidden([...(S.settings.hidden || []), id]);
     toast('ok', `${g.name} hidden. Bring it back from Settings.`);
@@ -586,8 +734,11 @@ function renderHints() {
   if (inModal) h.push(`<span class="hint">${Nav.glyph('back')}Back</span>`);
   else {
     const g = selected();
-    if (g && g.latest) h.push(`<span class="hint">${Nav.glyph('notes')}Patch notes</span>`);
-    h.push(`<span class="hint">${Nav.glyph('more')}Options</span>`);
+    if (openGroup) h.push(`<span class="hint">${Nav.glyph('back')}All games</span>`);
+    if (!heroFolder) {
+      if (g && g.latest) h.push(`<span class="hint">${Nav.glyph('notes')}Patch notes</span>`);
+      h.push(`<span class="hint">${Nav.glyph('more')}Options</span>`);
+    }
     h.push(`<span class="hint">${Nav.glyph('prev')}${Nav.glyph('next')}Switch game</span>`);
     h.push(`<span class="hint">${Nav.glyph('menu')}Settings</span>`);
   }
@@ -606,28 +757,33 @@ function toast(kind, text) {
 
 // ------------------------------------------------------------ input wiring
 function cycle(step) {
-  const ids = shown().map((g) => g.id);
-  const i = (ids.indexOf(selectedId) + step + ids.length) % ids.length;
+  const list = visibleCards();
+  if (!list.length) return;
+  const i = (list.indexOf(currentCard()) + step + list.length) % list.length;
+  const el = list[i];
   const cur = Nav.current();
   const onCard = !cur || cur.classList.contains('card');
-  select(ids[i]);
-  if (onCard) Nav.focus(cards.get(ids[i]));
+  if (el.dataset.id) select(el.dataset.id); else showFolder(el.dataset.folder || el.dataset.back);
+  if (onCard) Nav.focus(el);
   else { const p = $('#actions .btn:not([disabled])'); if (p) Nav.focus(p); }
 }
 
 Nav.on('back', () => {
   if (closeModal()) return;
   const cur = Nav.current();
-  if (!cur || !cur.classList.contains('card')) Nav.focus(cards.get(selectedId));
+  if (!cur || !cur.classList.contains('card')) Nav.focus(currentCard());
+  else closeFolder();   // on the shelf inside a folder: back out to the library
 });
 Nav.on('accept', (cur) => {
+  if (cur && cur.dataset.folder) { openFolder(cur.dataset.folder); return true; }
+  if (cur && cur.dataset.back) { closeFolder(); return true; }
   if (cur && cur.classList.contains('card')) { select(cur.dataset.id); primaryAction(); return true; }
   return false;
 });
 Nav.on('prev', () => { if (layer.hidden) cycle(-1); });
 Nav.on('next', () => { if (layer.hidden) cycle(1); });
-Nav.on('notes', () => { if (!layer.hidden) return; const g = selected(); if (g && g.latest) openNotes(g.id); });
-Nav.on('more', () => { if (layer.hidden) openMenu(selectedId); });
+Nav.on('notes', () => { if (!layer.hidden || heroFolder) return; const g = selected(); if (g && g.latest) openNotes(g.id); });
+Nav.on('more', () => { if (layer.hidden && !heroFolder) openMenu(selectedId); });
 Nav.on('menu', () => { if (layer.hidden) openSettings(); else closeModal(); });
 Nav.on('refresh', () => refresh());
 Nav.on('fullscreen', () => launcher.win('fullscreen'));
@@ -667,13 +823,25 @@ $('#win-close').onclick = () => launcher.win('close');
 // ------------------------------------------------------------ main-process events
 function applyState(next) {
   S = next;
+  if (openGroup && !members(openGroup).length) { openGroup = null; localStorage.removeItem('openGroup'); }
+  if (heroFolder && !members(heroFolder).length) heroFolder = null;
   if (!game(selectedId) || game(selectedId).hidden) selectedId = (shown()[0] || S.games[0]).id;
+  if (!heroFolder && !onShelf(game(selectedId))) {
+    const g = game(selectedId);
+    if (g.group && !openGroup) heroFolder = g.group;   // its folder is closed: the folder is what's selected
+    else selectedId = (S.games.find(onShelf) || S.games[0]).id;
+  }
   buildShelf();
   for (const g of S.games) updateCard(g);
+  updateFolders();
   renderShelfSummary();
   renderDetails();
   renderHints();
   renderHiddenList();
+  // A card that was hidden (or came back) can leave the shelf focus off the selection: put it back on it.
+  const cur = Nav.current();
+  const lost = !cur || !cur.isConnected || !!cur.closest('[hidden]');
+  if (layer.hidden && cards.size && (lost || (cur.classList.contains('card') && cur !== currentCard()))) Nav.focus(currentCard());
 }
 
 launcher.onState((st) => { applyState(st); renderSelf(st.self); });
@@ -686,14 +854,15 @@ launcher.onProgress((p) => {
   if (!g) return;
   g.job = { ...(g.job || {}), ...p, queued: false };
   updateCard(g);
-  if (p.id === selectedId) { renderProgress(g); renderActions(g); }
+  updateFolders();
+  if (p.id === selectedId && !heroFolder) { renderProgress(g); renderActions(g); }
 });
 
 launcher.state().then((st) => {
   applyState(st);
   renderSelf(st.self);
-  Nav.focus(cards.get(selectedId));
-  if (!ageOk(game(selectedId))) askAge(selectedId);
+  Nav.focus(currentCard());
+  if (!heroFolder && !ageOk(game(selectedId))) askAge(selectedId);
   padConnected = [...navigator.getGamepads()].some(Boolean);
   renderHints();
 });

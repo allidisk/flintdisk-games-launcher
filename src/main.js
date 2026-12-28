@@ -206,6 +206,7 @@ function gameView(game) {
     final: !!game.final,
     selfUpdates: !!game.selfUpdates,
     hidden: (settings.hidden || []).includes(game.id),
+    group: game.group || null,
     supported: !!plat,
     art: { dim: game.dim || 1, cover: `../games/${game.id}/cover.jpg`, thumb: `../games/${game.id}/thumb.jpg`, logo: `../games/${game.id}/logo.png`, trailers: (game.trailers || []).map((t) => ({ src: `../games/${game.id}/${t.file}`, title: t.title })) },
     installed: inst ? { version: displayVersion(inst.tag, game), tag: inst.tag, installedAt: inst.installedAt, playSeconds: inst.playSeconds || 0, lastPlayed: inst.lastPlayed || null, sizeBytes: inst.sizeBytes || 0 } : null,
@@ -221,8 +222,15 @@ function gameView(game) {
   };
 }
 
+// Shelf folders, with the art they borrow from their games.
+const groupView = (gr) => ({
+  id: gr.id, name: gr.name, blurb: gr.blurb, accent: gr.accent,
+  art: { cover: `../games/${gr.cover}/cover.jpg`, logo: `../games/${gr.logo}/logo.png`, dim: (gameById(gr.cover) || {}).dim || 1 },
+});
+
 const state = () => ({
   games: CATALOG.map(gameView),
+  groups: (CATALOG.groups || []).map(groupView),
   settings,
   platform: PLATFORM,
   version: app.getVersion(),

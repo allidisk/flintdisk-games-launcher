@@ -64,6 +64,14 @@ Pick **Hide from library** in a game's Options menu (Y / M) to take it off the s
 and **Update all** skips it. Settings lists hidden games; select one to bring it back. Each machine
 remembers its own hidden games.
 
+## Folders
+
+Games that belong together share one folder on the shelf (the four Arlo games). Select the folder and press
+A / Enter (or double-click it) to open it; B / Esc, or the **All games** card, goes back. The folder opens on the
+game you picked last, and the launcher remembers whether you left it open. A game joins a folder with
+`group` in `src/catalog.js`; the folders themselves (name, blurb, which games' art they use) are in
+`groups` at the end of that file. A folder whose games are all hidden leaves the shelf.
+
 ## Age-restricted games
 
 A game with `ageGate` in `src/catalog.js` asks the player to confirm their age the first time they
