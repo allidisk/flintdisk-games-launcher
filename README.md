@@ -66,7 +66,7 @@ remembers its own hidden games.
 
 ## Folders
 
-Games that belong together share one folder on the shelf (the four Arlo games). Select the folder and press
+Games that belong together share one folder on the shelf (the four Arlo games, and Broodt 1 and 2). Select the folder and press
 A / Enter (or double-click it) to open it; B / Esc, or the **All games** card, goes back. The folder opens on the
 game you picked last, and the launcher remembers whether you left it open. A game joins a folder with
 `group` in `src/catalog.js`; the folders themselves (name, blurb, which games' art they use) are in

@@ -327,6 +327,13 @@ covers['arlo-triple'] = () => {
   </div>`;
 };
 
+// Broodt 1 and 2: each manual's cover picture, widened to 16:9 by tools/widen-cover.js (the sky and ground run on
+// to the left, under the launcher's text). The logos are the manuals' own colour logos (pics/c_logo*.png).
+const svgFile = (p) => fs.readFileSync(path.join(SRC, p), 'utf8');
+covers['broodt'] = () => `<div class="stage">${svgFile('broodt/cover.svg')}</div>`;
+// Broodt 2's pink mountains go on zigzagging to the left instead of flattening out.
+covers['broodt-2'] = () => `<div class="stage">${svgFile('broodt2/cover.svg').replace('M-600 470 L-10 470', 'M-600 430 L-500 372 L-400 440 L-290 362 L-170 450 L-80 404 L-10 470')}</div>`;
+
 covers['project-hop'] = () => `<div class="stage"><img class="abs" src="${u('hop_cover.png')}" style="left:0;top:0;width:1920px;height:1080px;object-fit:cover"></div>`;
 
 // A shot of the game's own plaza, rendered in Godot from the Plaza Chase project (Kenney kits, CC0).
@@ -374,6 +381,11 @@ logos['arlo-1'] = () => `<img src="${u('arlo1_logo.png')}" style="display:block;
 // Arlo 3: the logo as on the title screen and the manual cover (Title3Art letters + THE ROBOT bar), at 4x.
 logos['arlo-3'] = () => `<img src="${u('arlo3/logo.png')}" style="display:block;width:1280px;image-rendering:pixelated">`;
 // Arlo Triple Attack: the cart's own wordmark (manual new/logo.png) over THREE GREAT GAMES! as on the manual cover.
+logos['broodt'] = () => `<img src="${u('broodt/c_logo.png')}" style="display:block;width:1600px;image-rendering:pixelated">`;
+// The 2 hangs under the logo's R and O, as on the Broodt 2 cover (logo 4.4in wide, the 2 at 1.32in, .81in, .62in wide).
+logos['broodt-2'] = () => `<div style="position:relative;width:1600px;height:${(0.81 + 0.62 * 1.4) / 4.4 * 1600}px">
+  <img src="${u('broodt2/c_logo.png')}" style="position:absolute;left:0;top:0;width:1600px;image-rendering:pixelated">
+  <img src="${u('broodt2/c_logo2.png')}" style="position:absolute;left:${1.32 / 4.4 * 1600}px;top:${0.81 / 4.4 * 1600}px;width:${0.62 / 4.4 * 1600}px;image-rendering:pixelated"></div>`;
 logos['arlo-triple'] = () => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">
   <img src="${u('triple/logo.png')}" style="display:block;width:1782px;image-rendering:pixelated">
   <div style="font-family:Impact,sans-serif;font-style:italic;font-size:150px;line-height:1.1;letter-spacing:9px;color:#ffd21e;-webkit-text-stroke:26px #3a0006;paint-order:stroke fill">THREE GREAT GAMES!</div></div>`;

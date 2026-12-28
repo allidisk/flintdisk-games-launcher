@@ -214,6 +214,36 @@ module.exports = [
       win32: { kind: 'exe', asset: /^ArloTripleAttack\.exe$/i, exe: 'ArloTripleAttack.exe', fullscreenArg: '--fullscreen' },
     },
   },
+  {
+    id: 'broodt',
+    group: 'broodt',
+    name: 'Broodt',
+    subtitle: '1987 · Windysoft',
+    repo: 'allidisk/arlo-builds',
+    tagPrefix: 'broodt-',
+    genre: '8-bit platformer',
+    blurb: "Windysoft's first try at a mascot, for the 8-bit W-01S. The wicked dinosaur King Rex has carried Broodette off to his volcano, so Broodt takes up his club and sets out across five worlds to bring her back.",
+    accent: '#f0702a',
+    final: true,
+    platforms: {
+      win32: { kind: 'exe', asset: /^Broodt\.exe$/i, exe: 'Broodt.exe', fullscreenArg: '--fullscreen' },
+    },
+  },
+  {
+    id: 'broodt-2',
+    group: 'broodt',
+    name: 'Broodt 2',
+    subtitle: '1989 · Windysoft',
+    repo: 'allidisk/arlo-builds',
+    tagPrefix: 'broodt2-',
+    genre: '8-bit platformer',
+    blurb: 'Made in eight weeks by a brand-new team, in time for Christmas. King Rex of the next kingdom has carried off Princess Brodette, and Broodt crosses eight worlds, from the Desert to the Moon, to win her back.',
+    accent: '#a050c8',
+    final: true,
+    platforms: {
+      win32: { kind: 'exe', asset: /^Broodt2\.exe$/i, exe: 'Broodt2.exe', fullscreenArg: '--fullscreen' },
+    },
+  },
 ];
 
 // Folders on the shelf. A game with `group` sits in that folder instead of on the shelf itself; the folder takes
@@ -226,5 +256,13 @@ module.exports.groups = [
     accent: '#ff4a5a',
     cover: 'arlo-triple',
     logo: 'arlo-1',
+  },
+  {
+    id: 'broodt',
+    name: 'Broodt',
+    blurb: "Windysoft's first mascot, a Stone Age caveman with a club, on the 8-bit W-01S: the 1987 original and its 1989 sequel.",
+    accent: '#f0702a',
+    cover: 'broodt',
+    logo: 'broodt',
   },
 ];
