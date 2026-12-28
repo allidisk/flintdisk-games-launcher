@@ -194,7 +194,7 @@ function metaChips(g) {
   } else if (g.latest) c.push(`<span class="chip">Version <b>${esc(g.latest.version)}</b></span>`);
   if (g.latest && g.latest.prerelease) c.push('<span class="chip warn">Early access</span>');
   if (g.latest && g.latest.publishedAt && !g.final) c.push(`<span class="chip">${ICON.clock}${esc(ago(g.latest.publishedAt))}</span>`);
-  if (g.final) c.push('<span class="chip">Final release</span>');
+  if (g.final && g.latest) c.push('<span class="chip">Final release</span>');
   const size = g.installed && g.installed.sizeBytes ? g.installed.sizeBytes : g.latest && g.latest.size;
   if (size) c.push(`<span class="chip">${bytes(size)}</span>`);
   return c.join('');
@@ -490,6 +490,7 @@ function openSettings() {
       ${row('minimizeOnPlay', 'Minimize while playing', 'Gets out of the way when a game starts and comes back when it closes.')}
       ${row('autoUpdate', 'Update games automatically', 'Downloads new versions of installed games as soon as they come out.')}
       ${row('startFullscreen', 'Start in full screen', 'Good for the couch. Toggle any time with F11 or the View button.')}
+      ${row('gamesFullscreen', 'Open games full screen', 'For games without a full-screen setting of their own (the Arlo games). Turn off to play them in a window.')}
       ${row('autoUpdateLauncher', 'Update the launcher automatically', 'Downloads new launcher versions in the background and installs them when you close it.')}
       <div class="setting"><div class="txt"><b>Launcher version ${esc(S.version)}</b><span id="self-line">${esc(selfLine(SELF))}</span></div>
         <button class="btn" data-focus id="self-check" data-hint="Check">Check now</button></div>

@@ -165,7 +165,7 @@ module.exports = [
     accent: '#ff4a5a',
     final: true,
     platforms: {
-      win32: { kind: 'exe', asset: /^ArloTheRobot\.exe$/i, exe: 'ArloTheRobot.exe' },
+      win32: { kind: 'exe', asset: /^ArloTheRobot\.exe$/i, exe: 'ArloTheRobot.exe', fullscreenArg: '--fullscreen' },
     },
   },
   {
@@ -179,7 +179,7 @@ module.exports = [
     accent: '#ffb02e',
     final: true,
     platforms: {
-      win32: { kind: 'exe', asset: /^ArloTheRobot2\.exe$/i, exe: 'ArloTheRobot2.exe' },
+      win32: { kind: 'exe', asset: /^ArloTheRobot2\.exe$/i, exe: 'ArloTheRobot2.exe', fullscreenArg: '--fullscreen' },
     },
   },
 ];

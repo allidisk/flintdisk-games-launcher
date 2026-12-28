@@ -32,6 +32,7 @@ const DEFAULT_SETTINGS = {
   gamesDir: path.join(app.getPath('home'), 'Flintdisk Games'),
   minimizeOnPlay: true,
   autoUpdateLauncher: true,
+  gamesFullscreen: true,   // games with a fullscreenArg (no full-screen option of their own) start full screen
   hidden: [], // ids of games hidden from the library
   autoUpdate: false,
   startFullscreen: false,
@@ -548,7 +549,9 @@ async function play(id) {
   }
   let proc;
   if (PLATFORM === 'darwin' && exe.endsWith('.app')) proc = spawn('open', ['-W', '-a', exe], { detached: true, stdio: 'ignore' });
-  else proc = spawn(exe, [], { cwd: path.dirname(exe), detached: true, stdio: 'ignore' });
+  else {
+    proc = spawn(exe, launchArgs(game), { cwd: path.dirname(exe), detached: true, stdio: 'ignore' });
+  }
   const started = Date.now();
   running.set(id, { proc, started });
   inst.lastPlayed = new Date().toISOString();
@@ -587,17 +590,23 @@ function writeLink(file, target, extra = {}) {
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const opts = { target, cwd: path.dirname(target), icon: target, iconIndex: 0, ...extra };
-    // Leave a link alone when it already points at the right program.
-    try { const cur = shell.readShortcutLink(file); if (cur.target === target) return; } catch {}
+    // Leave a link alone when it already points at the right program with the right options.
+    try { const cur = shell.readShortcutLink(file); if (cur.target === target && (cur.args || '') === (opts.args || '')) return; } catch {}
     shell.writeShortcutLink(file, 'create', opts) || shell.writeShortcutLink(file, 'replace', opts);
   } catch (e) { console.error('shortcut', file, e.message); }
+}
+
+// A game's launch options: the full-screen option for games that have no full-screen setting of their own.
+function launchArgs(game) {
+  const fsArg = (platformOf(game) || {}).fullscreenArg;
+  return fsArg && settings.gamesFullscreen !== false ? [fsArg] : [];
 }
 
 function writeGameShortcut(game) {
   if (PLATFORM !== 'win32' || !game) return;
   const inst = library.games[game.id];
   if (!inst || !inst.exe) return;
-  writeLink(path.join(startMenuDir(), linkName(game)), path.join(gameDir(game.id), inst.exe), { description: game.blurb.slice(0, 250) });
+  writeLink(path.join(startMenuDir(), linkName(game)), path.join(gameDir(game.id), inst.exe), { description: game.blurb.slice(0, 250), args: launchArgs(game).join(' ') });
 }
 function removeGameShortcut(game) {
   if (PLATFORM !== 'win32' || !game) return;
@@ -815,8 +824,10 @@ app.whenReady().then(async () => {
     return { name: l.release.name, tag: l.release.tag, publishedAt: l.release.publishedAt, body: l.release.body, format: l.release.bodyFormat };
   });
   handle('setSettings', async (patch) => {
-    const allowed = ['minimizeOnPlay', 'autoUpdate', 'startFullscreen', 'autoUpdateLauncher'];
+    const allowed = ['minimizeOnPlay', 'autoUpdate', 'startFullscreen', 'autoUpdateLauncher', 'gamesFullscreen'];
+    const wasFs = settings.gamesFullscreen;
     for (const k of allowed) if (k in patch) settings[k] = !!patch[k];
+    if (settings.gamesFullscreen !== wasFs) syncShortcuts();   // shortcuts carry the full-screen option too
     if (Array.isArray(patch.hidden)) settings.hidden = [...new Set(patch.hidden.filter((id) => gameById(id)))];
     await writeJson(settingsFile(), settings);
     pushState();

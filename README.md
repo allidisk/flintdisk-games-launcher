@@ -83,6 +83,13 @@ That writes `src/games/<id>/cover.jpg`, `thumb.jpg` and `logo.png`. The finished
 The raw source art (`tools/art-src`, copied from the games' own projects) is not, apart from the fonts,
 so copy it back from those projects before re-running the art script.
 
+## Full screen
+
+Some games have no full-screen setting of their own (the Arlo games). Give their platform entry a
+`fullscreenArg` (`'--fullscreen'` for Godot builds) and the launcher passes it when it starts them, and puts
+it on their Start menu shortcuts. **Open games full screen** in Settings turns this off for people who want a
+window.
+
 ## Fonts
 
 Fredoka and Nunito (SIL Open Font License), Silkscreen (SIL OFL), Kenney Future (CC0, see its
