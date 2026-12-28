@@ -302,14 +302,15 @@ const arloCover = (n) => `<div class="stage" style="background:#0b0420">
 covers['arlo-1'] = () => arloCover(1);
 covers['arlo-2'] = () => arloCover(2);
 
-// Arlo 3: its own title screen (Gear City at dusk, Servo's station over the sun, Blastick on a far chimney), exported
-// piece by piece from the game's Title3Art in Godot, at 6x. Arlo and Zip move right, clear of the launcher's text.
+// Arlo 3: the manual cover's scene (Gear City by day, Servo's station over the sun, Blastick on a far chimney), from the
+// manual's own sprites (docs/manual/sprites, the title-screen art at 4x), at 6x here. Arlo and Zip stand right, clear of
+// the launcher's text, as on the manual cover.
 covers['arlo-3'] = () => {
-  const p = (f, x, y, extra = '') => `<img src="${u('arlo3/' + f + '.png')}" style="position:absolute;left:${x}px;top:${y}px;${extra}">`;
-  return `<div class="stage" style="background:#000034">
+  const p = (f, x, y, w, extra = '') => `<img src="${u('arlo3/manual_' + f + '.png')}" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;${extra}">`;
+  return `<div class="stage" style="background:#240048">
   <div style="position:absolute;left:0;top:-264px;width:320px;height:224px;transform:scale(6);transform-origin:0 0;image-rendering:pixelated;overflow:hidden">
-    ${p('t3_sky3', 0, 0)}${p('t3_ca3', 0, 12)}${p('t3_cb3', 0, 40)}${p('t3_station13', 86, 74)}${p('t3_city3', 0, 110)}
-    ${p('t3_bl0', 231, 113)}${p('t3_roof3', 0, 198)}${p('t3_arlo_stand', 144, 72)}${p('t3_zip_stand', 246, 120, 'transform:scaleX(-1)')}
+    ${p('t3_sky0', 0, 0, 320)}${p('t3_station0', 86, 74, 148)}${p('t3_city0', 0, 110, 320)}
+    ${p('t3_bl0', 231, 113, 18)}${p('t3_roof0', 0, 198, 320)}${p('t3_arlo_stand', 144, 72, 100)}${p('t3_zip_stand', 246, 120, 80, 'transform:scaleX(-1)')}
   </div></div>`;
 };
 
@@ -357,7 +358,7 @@ logos['g-kart'] = () => `<div style="padding:40px;display:flex;align-items:cente
   <div style="font-family:OEF;font-size:330px;line-height:1;color:#ffd23f;text-shadow:10px 12px 0 #12123a">G-Kart</div></div>`;
 
 logos['arlo-1'] = () => `<img src="${u('arlo1_logo.png')}" style="display:block;width:1176px;image-rendering:pixelated">`;
-// Arlo 3: the title-screen logo as it stands once it has landed (Title3Art letters + THE ROBOT bar), at 4x.
+// Arlo 3: the logo as on the title screen and the manual cover (Title3Art letters + THE ROBOT bar), at 4x.
 logos['arlo-3'] = () => `<img src="${u('arlo3/logo.png')}" style="display:block;width:1280px;image-rendering:pixelated">`;
 logos['arlo-2'] = () => `<img src="${u('arlo2_logo.png')}" style="display:block;width:1432px;image-rendering:pixelated">`;
 logos['project-hop'] = () => `<img src="${u('hop_logo.png')}" style="display:block;width:1600px;filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 4px #fff)">`;
