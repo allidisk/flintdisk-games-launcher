@@ -182,4 +182,18 @@ module.exports = [
       win32: { kind: 'exe', asset: /^ArloTheRobot2\.exe$/i, exe: 'ArloTheRobot2.exe', fullscreenArg: '--fullscreen' },
     },
   },
+  {
+    id: 'arlo-3',
+    name: 'Arlo the Robot 3',
+    subtitle: '1995 · Windysoft',
+    repo: 'allidisk/arlo-builds',
+    tagPrefix: 'arlo3-',
+    genre: '16-bit action platformer',
+    blurb: "The 1995 third game. Servo's space station hangs over Gear City, and a rival robot called Blastick is out to beat Arlo. Play as Arlo and Zip, Zip alone, or Blastick.",
+    accent: '#ff9074',
+    final: true,
+    platforms: {
+      win32: { kind: 'exe', asset: /^ArloTheRobot3\.exe$/i, exe: 'ArloTheRobot3.exe', fullscreenArg: '--fullscreen' },
+    },
+  },
 ];
