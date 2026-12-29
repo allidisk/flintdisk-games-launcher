@@ -419,7 +419,7 @@ logos['arlo-escapade'] = () => {
   <div style="position:relative;width:${top.w}px;height:${top.h}px;margin-left:8px;filter:sepia(1) saturate(5) hue-rotate(-20deg) brightness(1.05)">${top.html}</div>
   <div style="position:relative;width:${big.w}px;height:${big.h}px;margin-top:-6px">${big.html}</div></div>`;
 };
-logos['shun-djeng'] = () => `<img src="${u('shun/launcher_logo.png')}" style="display:block;width:1656px;image-rendering:pixelated">`;
+logos['shun-djeng'] = () => `<img src="${u('shun/launcher_logo.png')}" style="display:block;width:1656px;height:732px;image-rendering:pixelated">`;
 logos['broodt'] = () => `<img src="${u('broodt/c_logo.png')}" style="display:block;width:1600px;image-rendering:pixelated">`;
 // The 2 hangs under the logo's R and O, as on the Broodt 2 cover (logo 4.4in wide, the 2 at 1.32in, .81in, .62in wide).
 logos['broodt-2'] = () => `<div style="position:relative;width:1600px;height:${(0.81 + 0.62 * 1.4) / 4.4 * 1600}px">
