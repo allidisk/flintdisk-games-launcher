@@ -34,6 +34,7 @@ const DEFAULT_SETTINGS = {
   autoUpdateLauncher: true,
   gamesFullscreen: true,   // games with a fullscreenArg (no full-screen option of their own) start full screen
   hidden: [], // ids of games hidden from the library
+  preload: [], // ids of unreleased games to download as soon as they come out
   autoUpdate: false,
   startFullscreen: false,
   checkEveryMinutes: 30,
@@ -205,6 +206,7 @@ function gameView(game) {
     final: !!game.final,
     selfUpdates: !!game.selfUpdates,
     hidden: (settings.hidden || []).includes(game.id),
+    preload: (settings.preload || []).includes(game.id),
     store: storeOf(game),
     platforms: Object.keys(game.platforms || {}),
     repo: game.repo,
@@ -296,12 +298,28 @@ async function checkAll() {
   checking = false;
   send('checking', false);
   pushState();
+  runPreloads();
   if (settings.autoUpdate) {
     for (const g of CATALOG) {
       const v = gameView(g);
       if (v.updateAvailable && !v.running && !v.job) queueInstall(g.id, true);
     }
   }
+}
+// Pre-load: a game marked before it comes out downloads as soon as its first release is up. The mark is dropped
+// once it is installed, so uninstalling it later doesn't bring it straight back.
+function runPreloads() {
+  const ids = settings.preload || [];
+  if (!ids.length) return;
+  const keep = [];
+  for (const id of ids) {
+    const g = gameById(id);
+    if (!g || library.games[id]) continue;
+    keep.push(id);
+    const v = gameView(g);
+    if (v.supported && v.latest && v.latest.hasAsset && !v.job) queueInstall(id);
+  }
+  if (keep.length !== ids.length) { settings.preload = keep; writeJson(settingsFile(), settings).catch(() => {}); pushState(); }
 }
 const navigatorOffline = (e) => /fetch failed|ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ETIMEDOUT/i.test(String(e && (e.cause ? e.cause.code || e.cause.message : e.message)));
 
@@ -492,6 +510,10 @@ async function install(game, job) {
   };
   await saveLibrary();
   writeGameShortcut(game);
+  if ((settings.preload || []).includes(game.id)) {   // pre-load done: drop the mark
+    settings.preload = settings.preload.filter((x) => x !== game.id);
+    await writeJson(settingsFile(), settings).catch(() => {});
+  }
 }
 
 // Download a zip or tar.gz and merge it over the game folder (files the game made itself are kept).
@@ -857,6 +879,8 @@ app.whenReady().then(async () => {
     for (const k of allowed) if (k in patch) settings[k] = !!patch[k];
     if (settings.gamesFullscreen !== wasFs) syncShortcuts();   // shortcuts carry the full-screen option too
     if (Array.isArray(patch.hidden)) settings.hidden = [...new Set(patch.hidden.filter((id) => gameById(id)))];
+    if (Array.isArray(patch.preload)) settings.preload = [...new Set(patch.preload.filter((id) => gameById(id)))];
+    if (Array.isArray(patch.preload)) setImmediate(runPreloads);   // already out? start now
     await writeJson(settingsFile(), settings);
     pushState();
     return settings;

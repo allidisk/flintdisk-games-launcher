@@ -61,7 +61,7 @@ function cardStatus(g) {
   if (g.installed) return g.installed.lastPlayed ? `Played ${ago(g.installed.lastPlayed)}` : `Installed · ${g.installed.version}`;
   if (!g.supported) return 'Not on this system';
   if (g.latest && g.latest.hasAsset) return g.latest.size ? `${g.latest.version} · ${bytes(g.latest.size)}` : g.latest.version;
-  return g.checkError === 'No release yet' ? 'Coming soon' : 'Unavailable';
+  return g.checkError === 'No release yet' ? (g.preload ? 'Coming Soon... · Pre-loaded' : 'Coming Soon...') : 'Unavailable';
 }
 
 // ------------------------------------------------------------ the store page

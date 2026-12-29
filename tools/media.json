@@ -618,5 +618,67 @@
     "cap": "Where to? Seven boards"
    }
   ]
+ },
+ "arlo-escapade": {
+  "items": [
+   {
+    "clip": "arlo-escapade/docs/high_steel_2.mp4",
+    "from": 20,
+    "dur": 12,
+    "cap": "High Steel: wrecking balls over the city"
+   },
+   {
+    "v": "arlo-escapade/docs/high_steel_2.mp4",
+    "t": 44,
+    "cap": "Magnet shoes: up the side of the silo"
+   },
+   {
+    "clip": "arlo-escapade/docs/zip_route.mp4",
+    "from": 10,
+    "dur": 10,
+    "cap": "Zip's side of the story"
+   },
+   {
+    "v": "arlo-escapade/docs/high_steel_2.mp4",
+    "t": 72,
+    "cap": "The crane ride"
+   },
+   {
+    "v": "arlo-escapade/docs/high_steel_2.mp4",
+    "t": 12,
+    "cap": "Up on the girders"
+   }
+  ]
+ },
+ "shun-djeng": {
+  "items": [
+   {
+    "clip": "shun-djeng/recordings/prophecy_0.5.mp4",
+    "from": 3,
+    "dur": 12,
+    "cap": "The prophecy"
+   },
+   {
+    "v": "shun-djeng/recordings/mizuta_0.7.mp4",
+    "t": 25,
+    "cap": "Mizuta, the village under the terraces"
+   },
+   {
+    "clip": "shun-djeng/recordings/mountain_road_0.7.mp4",
+    "from": 5,
+    "dur": 10,
+    "cap": "Follow the road"
+   },
+   {
+    "v": "shun-djeng/recordings/water_mill_0.8.mp4",
+    "t": 20,
+    "cap": "A soldier on night watch"
+   },
+   {
+    "v": "shun-djeng/recordings/prophecy_0.5.mp4",
+    "t": 52.5,
+    "cap": "First light"
+   }
+  ]
  }
 }

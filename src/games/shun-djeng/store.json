@@ -1,0 +1,42 @@
+{
+  "tagline": "The sun went out. A Djeng sets out to bring it back.",
+  "about": [
+    "The Legend of Shun Djeng is the first game in a new WindySoft series, made for the Ursa.",
+    "In one night the sun goes out over the empire of Nipossa, and the empire falls. Shun, of the Djeng bloodline of samurai, becomes the chosen one who has to bring back the light.",
+    "Standing in the way is Djuro, who put out the sun and took the empire with soldiers trained blindfolded. Calm, clever and never in a hurry."
+  ],
+  "features": [
+    {
+      "title": "A new series",
+      "text": "WindySoft's first adventure in the empire of Nipossa."
+    },
+    {
+      "title": "The Djeng bloodline",
+      "text": "A family of samurai, generation after generation."
+    },
+    {
+      "title": "Djuro",
+      "text": "A villain who planned all of this in advance."
+    },
+    {
+      "title": "Genuine Ursa",
+      "text": "Made within the console's real limits."
+    }
+  ],
+  "tags": [
+    "Action adventure",
+    "3D",
+    "Samurai",
+    "Retro",
+    "Singleplayer",
+    "Controller",
+    "Coming soon"
+  ],
+  "details": {
+    "developer": "Windysoft Entertainment",
+    "released": "Coming soon (WindySoft Ursa)",
+    "players": "1",
+    "controller": "Full controller support"
+  },
+  "pixel": true
+}

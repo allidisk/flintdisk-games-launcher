@@ -1,0 +1,29 @@
+[
+  {
+    "type": "video",
+    "src": "media/01.mp4",
+    "poster": "media/01-poster.jpg",
+    "caption": "High Steel: wrecking balls over the city"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "Magnet shoes: up the side of the silo"
+  },
+  {
+    "type": "video",
+    "src": "media/03.mp4",
+    "poster": "media/03-poster.jpg",
+    "caption": "Zip's side of the story"
+  },
+  {
+    "type": "image",
+    "src": "media/04.jpg",
+    "caption": "The crane ride"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "Up on the girders"
+  }
+]

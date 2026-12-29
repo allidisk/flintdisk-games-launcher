@@ -230,6 +230,20 @@ module.exports = [
     },
   },
   {
+    id: 'arlo-escapade',
+    group: 'arlo',
+    name: 'Arlo 3D: Arlo Escapade',
+    subtitle: '2000 · Windysoft',
+    repo: 'allidisk/arlo-builds',
+    tagPrefix: 'escapade-',
+    genre: '3D action platformer',
+    blurb: 'The first mainline 3D Arlo, for the WindyVision Orion. Magnet shoes that walk up steel walls, antennas he crosses as a TV signal, conveyor belts and fans, and five campaigns telling the same few days from five sides.',
+    accent: '#ff5a3c',
+    platforms: {
+      win32: { kind: 'exe', asset: /^ArloEscapade\.exe$/i, exe: 'ArloEscapade.exe', fullscreenArg: '--fullscreen' },
+    },
+  },
+  {
     id: 'broodt',
     group: 'broodt',
     name: 'Broodt',
@@ -259,6 +273,19 @@ module.exports = [
       win32: { kind: 'exe', asset: /^Broodt2\.exe$/i, exe: 'Broodt2.exe', fullscreenArg: '--fullscreen' },
     },
   },
+  {
+    id: 'shun-djeng',
+    name: 'The Legend of Shun Djeng',
+    subtitle: 'Windysoft',
+    repo: 'allidisk/arlo-builds',
+    tagPrefix: 'shun-',
+    genre: '3D action adventure',
+    blurb: 'The first game in a new WindySoft series, for the Ursa. One night the sun goes out over the empire of Nipossa, and Shun of the Djeng bloodline of samurai sets out to bring back the light.',
+    accent: '#e0a040',
+    platforms: {
+      win32: { kind: 'exe', asset: /^ShunDjeng\.exe$/i, exe: 'ShunDjeng.exe', fullscreenArg: '--fullscreen' },
+    },
+  },
 ];
 
 // Folders on the shelf. A game with `group` sits in that folder instead of on the shelf itself; the folder takes
@@ -267,7 +294,7 @@ module.exports.groups = [
   {
     id: 'arlo',
     name: 'Arlo the Robot',
-    blurb: "Windysoft's 16-bit robot platformers: the 1993 original, its 1994 and 1995 sequels, Arlo Triple Attack with all three on one cartridge, and the 1998 party game Arlo Arcade.",
+    blurb: "Windysoft's 16-bit robot platformers: the 1993 original, its 1994 and 1995 sequels, Arlo Triple Attack with all three on one cartridge, the 1998 party game Arlo Arcade, and Arlo's first 3D adventure, Arlo Escapade.",
     accent: '#ff4a5a',
     cover: 'arlo-triple',
     logo: 'arlo-1',

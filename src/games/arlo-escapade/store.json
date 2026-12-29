@@ -1,0 +1,40 @@
+{
+  "tagline": "Arlo's first steps into the third dimension.",
+  "about": [
+    "Arlo 3D: Arlo Escapade is the first mainline 3D Arlo, made by WindySoft in 2000 for the WindyVision Orion.",
+    "Arlo is a robot with magnets in his shoes, so on steel plate he walks up walls and over the top. Dash past an antenna and he crosses as a TV signal. Conveyor belts and fans throw him about, as they have since the first game.",
+    "Five campaigns tell the same few days from five sides: Arlo's, Zip's, Blastick's and two more. Only Arlo's is open at first."
+  ],
+  "features": [
+    {
+      "title": "Magnet shoes",
+      "text": "Walk up steel walls and over the top."
+    },
+    {
+      "title": "Relay antennas",
+      "text": "Dash near one and cross as a TV signal."
+    },
+    {
+      "title": "Five campaigns",
+      "text": "The same days seen from five sides."
+    },
+    {
+      "title": "Voiced cast",
+      "text": "Every character has a voice of their own."
+    }
+  ],
+  "tags": [
+    "3D platformer",
+    "Action",
+    "Retro",
+    "Singleplayer",
+    "Controller",
+    "Coming soon"
+  ],
+  "details": {
+    "developer": "Windysoft Entertainment",
+    "released": "Coming soon (WindyVision Orion, 2000)",
+    "players": "1",
+    "controller": "Full controller support"
+  }
+}

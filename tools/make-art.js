@@ -338,6 +338,11 @@ covers['arlo-arcade'] = () => `<div class="stage" style="background:#ff9a12">
   <img class="abs" src="${u('arcade/cover.png')}" style="left:860px;bottom:20px;width:1050px">
   </div>`;
 
+// Arlo Escapade (coming soon): a frame of High Steel from the game's own recording, the HUD cropped off.
+covers['arlo-escapade'] = () => `<div class="stage"><img class="abs" src="${u('escapade/cover16.png')}" style="left:0;top:0;width:1920px;height:1080px;object-fit:cover"></div>`;
+// The Legend of Shun Djeng (coming soon): cover and logo made for the launcher by the game's own project (docs/launcher).
+covers['shun-djeng'] = () => `<div class="stage"><img class="abs" src="${u('shun/launcher_cover.png')}" style="left:0;top:0;width:1920px;height:1080px;image-rendering:pixelated"></div>`;
+
 // Broodt 1 and 2: each manual's cover picture, widened to 16:9 by tools/widen-cover.js (the sky and ground run on
 // to the left, under the launcher's text). The logos are the manuals' own colour logos (pics/c_logo*.png).
 const svgFile = (p) => fs.readFileSync(path.join(SRC, p), 'utf8');
@@ -394,6 +399,27 @@ logos['arlo-3'] = () => `<img src="${u('arlo3/logo.png')}" style="display:block;
 // Arlo Triple Attack: the cart's own wordmark (manual new/logo.png) over THREE GREAT GAMES! as on the manual cover.
 // Arlo Arcade: the manual's logo.
 logos['arlo-arcade'] = () => `<img src="${u('arcade/logo.png')}" style="display:block;width:1745px;filter:drop-shadow(8px 12px 0 rgba(90,10,0,.55))">`;
+// Arlo Escapade: set in the game's own chrome lettering (art/font.png, made by its tools/font.js; KEYS, WIDE and CELL
+// as in its scripts/orion/letters.gd).
+const escKeys = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ/!?.:-'%+";
+const escWide = [5.9,3.3,5.9,5.9,5.9,5.9,5.9,5.9,5.9,5.9,5.9,5.9,5.9,5.9,5.9,5.9,5.9,5.9,1.9,5.9,5.9,5.7,6.7,5.9,5.9,5.9,6.1,5.9,5.9,5.9,5.9,5.9,7.1,5.9,5.9,5.9,4.5,1.9,5.9,1.9,1.9,4.3,1.9,5.9,4.9];
+const escWord = (text, k) => {
+  let x = 0; const out = [];
+  for (const ch of text) {
+    if (ch === ' ') { x += 44 * k; continue; }
+    const i = escKeys.indexOf(ch);
+    out.push(`<div style="position:absolute;left:${x}px;top:0;width:${96 * k}px;height:${112 * k}px;background:url(${u('escapade/font.png')}) -${(i % 10) * 96 * k}px -${Math.floor(i / 10) * 112 * k}px / ${960 * k}px ${560 * k}px"></div>`);
+    x += (escWide[i] * 14.6 + 8) * k;
+  }
+  return { html: out.join(''), w: x, h: 112 * k };
+};
+logos['arlo-escapade'] = () => {
+  const top = escWord('ARLO 3D', 0.85), big = escWord('ARLO ESCAPADE', 1.4);
+  return `<div style="padding:30px;filter:drop-shadow(0 10px 0 rgba(40,10,0,.45))">
+  <div style="position:relative;width:${top.w}px;height:${top.h}px;margin-left:8px;filter:sepia(1) saturate(5) hue-rotate(-20deg) brightness(1.05)">${top.html}</div>
+  <div style="position:relative;width:${big.w}px;height:${big.h}px;margin-top:-6px">${big.html}</div></div>`;
+};
+logos['shun-djeng'] = () => `<img src="${u('shun/launcher_logo.png')}" style="display:block;width:1656px;image-rendering:pixelated">`;
 logos['broodt'] = () => `<img src="${u('broodt/c_logo.png')}" style="display:block;width:1600px;image-rendering:pixelated">`;
 // The 2 hangs under the logo's R and O, as on the Broodt 2 cover (logo 4.4in wide, the 2 at 1.32in, .81in, .62in wide).
 logos['broodt-2'] = () => `<div style="position:relative;width:1600px;height:${(0.81 + 0.62 * 1.4) / 4.4 * 1600}px">

@@ -92,6 +92,7 @@ body.fullscreen .win-ctl { display: none; }
 .btn.primary { min-width: 210px; justify-content: center; font-family: Fredoka; font-weight: 600; font-size: 20px; letter-spacing: .04em; background: var(--accent); color: var(--accent-ink); border-color: transparent; box-shadow: 0 10px 30px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
 .btn.primary:hover { filter: brightness(1.06); }
 .btn.primary.update { background: var(--ok); box-shadow: 0 10px 30px -8px rgba(94,227,154,.6); }
+.btn.on { border-color: var(--ok); color: var(--ok); }
 .btn.primary.busy { background: rgba(255,255,255,.12); color: var(--ink); box-shadow: none; }
 .btn.square { width: 54px; padding: 0; justify-content: center; }
 .btn[disabled] { opacity: .45; cursor: default; }

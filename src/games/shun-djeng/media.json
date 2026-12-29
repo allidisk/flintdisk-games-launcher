@@ -1,0 +1,29 @@
+[
+  {
+    "type": "video",
+    "src": "media/01.mp4",
+    "poster": "media/01-poster.jpg",
+    "caption": "The prophecy"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "Mizuta, the village under the terraces"
+  },
+  {
+    "type": "video",
+    "src": "media/03.mp4",
+    "poster": "media/03-poster.jpg",
+    "caption": "Follow the road"
+  },
+  {
+    "type": "image",
+    "src": "media/04.jpg",
+    "caption": "A soldier on night watch"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "First light"
+  }
+]

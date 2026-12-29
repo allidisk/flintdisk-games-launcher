@@ -335,6 +335,7 @@ function metaChips(g) {
     if (g.updateAvailable) c.push(`<span class="chip warn">Installed <b>${esc(g.installed.version)}</b></span><span class="chip ok">New <b>${esc(g.latest.version)}</b></span>`);
     else c.push(`<span class="chip ok">${ICON.check}Installed <b>${esc(g.installed.version)}</b></span>`);
   } else if (g.latest) c.push(`<span class="chip">Version <b>${esc(g.latest.version)}</b></span>`);
+  if (!g.latest && !g.installed && g.checkError === 'No release yet') c.push(g.preload ? `<span class="chip ok">${ICON.check}Pre-loaded: downloads when it comes out</span>` : '');
   if (g.latest && g.latest.prerelease) c.push('<span class="chip warn">Early access</span>');
   if (g.latest && g.latest.publishedAt && !g.final) c.push(`<span class="chip">${ICON.clock}${esc(ago(g.latest.publishedAt))}</span>`);
   if (g.final && g.latest) c.push('<span class="chip">Final release</span>');
@@ -354,7 +355,12 @@ function actionsFor(g) {
     list.push({ role: 'play', cls: '', icon: ICON.play, label: 'Play', hint: 'Play', run: () => doPlay(g.id) });
   } else if (g.installed) list.push({ role: 'primary', cls: 'primary', icon: ICON.play, label: 'Play', hint: 'Play', run: () => doPlay(g.id) });
   else if (g.latest && g.latest.hasAsset) list.push({ role: 'primary', cls: 'primary', icon: ICON.download, label: 'Install', hint: 'Install', run: () => launcher.install(g.id) });
-  else list.push({ role: 'primary', cls: 'primary', icon: ICON.clock, label: g.checkError === 'No release yet' ? 'Coming soon' : 'Unavailable', disabled: true });
+  else if (g.checkError === 'No release yet') {
+    list.push({ role: 'primary', cls: 'primary', icon: ICON.clock, label: 'Coming Soon...', disabled: true });
+    list.push(g.preload
+      ? { role: 'preload', cls: 'on', icon: ICON.check, label: 'Pre-loaded', hint: 'Cancel pre-load', run: () => setPreload(g.id, false) }
+      : { role: 'preload', cls: '', icon: ICON.download, label: 'Pre-load', hint: 'Pre-load', run: () => setPreload(g.id, true) });
+  } else list.push({ role: 'primary', cls: 'primary', icon: ICON.clock, label: 'Unavailable', disabled: true });
   if (g.art.trailers.length) list.push({ role: 'trailer', cls: 'square', icon: ICON.film, title: g.art.trailers.length > 1 ? `Watch trailers (${g.art.trailers.length})` : 'Watch trailer', hint: g.art.trailers.length > 1 ? 'Trailers' : 'Trailer', run: () => openTrailer(g.id) });
   list.push({ role: 'page', cls: 'square', icon: ICON.info, title: 'Game page', hint: 'Game page', run: () => openPage(g.id) });
   if (g.latest) list.push({ role: 'notes', cls: 'square', icon: ICON.notes, title: 'Patch notes', hint: 'Patch notes', run: () => openNotes(g.id) });
@@ -598,6 +604,14 @@ function openMenu(id) {
 
 // ------------------------------------------------------------ hiding games
 // Hidden games leave the shelf (and "Update all") but stay installed; Settings lists them to bring back.
+// Pre-load: download a coming-soon game the moment it comes out (main.js runPreloads).
+async function setPreload(id, on) {
+  const g = game(id);
+  const ids = (S.settings.preload || []).filter((x) => x !== id);
+  if (on) ids.push(id);
+  await launcher.setSettings({ preload: ids });
+  toast('info', on ? `${g ? g.name : 'It'} will download as soon as it comes out` : `Pre-load cancelled`);
+}
 async function setHidden(ids) {
   await launcher.setSettings({ hidden: ids });
 }

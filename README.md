@@ -85,6 +85,14 @@ A game with a `trailers` list in `src/catalog.js` (`[{ file, title }]`, files in
 The player works with a controller: A plays or pauses, the buttons skip 10 seconds, B closes. Games with more
 than one trailer also get previous and next buttons.
 
+## Coming soon and pre-load
+
+A game in `src/catalog.js` whose repo has no release for it yet shows **Coming Soon...**, with its page, art and media
+as usual. **Pre-load** next to it marks it: the launcher downloads and installs it by itself as soon as its first
+release is up (on its next check for updates, every 30 minutes and at start). The mark is dropped once it is installed,
+and pressing the button again cancels it. Arlo 3D: Arlo Escapade (`escapade-` tags) and The Legend of Shun Djeng
+(`shun-` tags, in `allidisk/arlo-builds`) are listed this way.
+
 ## Hiding games
 
 Pick **Hide from library** in a game's Options menu (Y / M) to take it off the shelf. It stays installed,
