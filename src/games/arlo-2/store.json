@@ -1,0 +1,40 @@
+{
+  "tagline": "This time, Arlo has a friend.",
+  "about": [
+    "Arlo the Robot 2 is the 1994 sequel. Arlo is back with Zip, a little green robot who follows him through every zone, with new machines to beat and new weapon chips to find.",
+    "Like the original it plays exactly like a 16-bit cartridge of its time."
+  ],
+  "features": [
+    {
+      "title": "Arlo and Zip",
+      "text": "Zip tags along and helps out."
+    },
+    {
+      "title": "New zones and bosses",
+      "text": "A fresh run through Gear City and beyond."
+    },
+    {
+      "title": "Weapon chips",
+      "text": "Normal, spread and more."
+    },
+    {
+      "title": "Genuine 16-bit",
+      "text": "Made within the real hardware’s limits."
+    }
+  ],
+  "tags": [
+    "Platformer",
+    "Action",
+    "Retro",
+    "16-bit",
+    "Singleplayer",
+    "Controller"
+  ],
+  "details": {
+    "developer": "Windysoft Entertainment",
+    "released": "1994 (WindyVision)",
+    "players": "1",
+    "controller": "Full controller support"
+  },
+  "pixel": true
+}

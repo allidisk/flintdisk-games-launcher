@@ -1,0 +1,34 @@
+[
+  {
+    "type": "video",
+    "src": "media/01.mp4",
+    "poster": "media/01-poster.jpg",
+    "caption": "Let one in and you’re out"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "Player 3 scored on Player 1. Player 1 is out!"
+  },
+  {
+    "type": "image",
+    "src": "media/03.jpg",
+    "caption": "Vote for the next rink"
+  },
+  {
+    "type": "video",
+    "src": "media/04.mp4",
+    "poster": "media/04-poster.jpg",
+    "caption": "Four skaters on the Pinball rink"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "Bumpers everywhere on the Pinball rink"
+  },
+  {
+    "type": "image",
+    "src": "media/06.jpg",
+    "caption": "Every player defends a net of their own"
+  }
+]

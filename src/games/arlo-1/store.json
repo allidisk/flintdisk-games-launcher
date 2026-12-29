@@ -1,0 +1,40 @@
+{
+  "tagline": "Gear City needs a hero. Arlo is a robot.",
+  "about": [
+    "Arlo the Robot is Windysoft’s 1993 16-bit action platformer for the WindyVision. Run and blast your way through Gear City’s zones, pick up weapon chips like the spread shot, and take down the giant machines at the end of every act.",
+    "Made to look, sound and play exactly like a cartridge of its time: nothing a 16-bit console couldn’t do."
+  ],
+  "features": [
+    {
+      "title": "Run and blast",
+      "text": "Side-scrolling action across every zone of Gear City."
+    },
+    {
+      "title": "Weapon chips",
+      "text": "Swap the normal blaster for spread and more."
+    },
+    {
+      "title": "Boss machines",
+      "text": "A big one at the end of every act."
+    },
+    {
+      "title": "Genuine 16-bit",
+      "text": "Graphics, sound chip and limits of the real hardware."
+    }
+  ],
+  "tags": [
+    "Platformer",
+    "Action",
+    "Retro",
+    "16-bit",
+    "Singleplayer",
+    "Controller"
+  ],
+  "details": {
+    "developer": "Windysoft Entertainment",
+    "released": "1993 (WindyVision)",
+    "players": "1",
+    "controller": "Full controller support"
+  },
+  "pixel": true
+}

@@ -1,0 +1,41 @@
+{
+  "tagline": "Three great games!",
+  "about": [
+    "Arlo Triple Attack puts all three Arlo the Robot games on one cartridge, packed in with the WindyVision.",
+    "All three have been tuned up for newcomers: more lives and credits, more forgiving jumps, healing batteries in boss fights, more checkpoints, battery saves for Arlo 1 and 2, and weapon mods in Arlo 3’s campaigns."
+  ],
+  "features": [
+    {
+      "title": "Three games",
+      "text": "Arlo the Robot 1993, 1994 and 1995."
+    },
+    {
+      "title": "Friendlier tuning",
+      "text": "5 lives, 5 credits, and spikes no longer kill."
+    },
+    {
+      "title": "Battery saves",
+      "text": "Continue Arlo 1 and 2 from the last act you cleared."
+    },
+    {
+      "title": "Weapon mods in Arlo 3",
+      "text": "For Arlo’s and Zip’s campaigns."
+    }
+  ],
+  "tags": [
+    "Platformer",
+    "Action",
+    "Retro",
+    "16-bit",
+    "Compilation",
+    "Singleplayer",
+    "Controller"
+  ],
+  "details": {
+    "developer": "Windysoft Entertainment",
+    "released": "Compilation (WindyVision)",
+    "players": "1",
+    "controller": "Full controller support"
+  },
+  "pixel": true
+}

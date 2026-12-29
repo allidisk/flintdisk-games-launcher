@@ -1,0 +1,33 @@
+[
+  {
+    "type": "video",
+    "src": "media/01.mp4",
+    "poster": "media/01-poster.jpg",
+    "caption": "Pick a game"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "Three games on one cartridge"
+  },
+  {
+    "type": "image",
+    "src": "media/03.jpg",
+    "caption": "Arlo the Robot (1993)"
+  },
+  {
+    "type": "image",
+    "src": "media/04.jpg",
+    "caption": "Arlo the Robot 2 (1994)"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "Arlo the Robot 3 (1995)"
+  },
+  {
+    "type": "image",
+    "src": "media/06.jpg",
+    "caption": "Every zone of all three games"
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "tagline": "Every racer from every game, on one starting grid.",
+  "about": [
+    "G-Kart is a cartoon crossover kart racer. Eighteen characters from across the Flintdisk games line up twelve to a race on 26 tracks, from a library and a museum to the moon of a galaxy.",
+    "Race for cups in Grand Prix, set records in Time Trial, play split screen on one PC or race online."
+  ],
+  "features": [
+    {
+      "title": "18 racers",
+      "text": "Crossover characters from across the Flintdisk games."
+    },
+    {
+      "title": "26 tracks",
+      "text": "Grouped into cups like the Star Cup and the Chill Cup."
+    },
+    {
+      "title": "Grand Prix and Time Trial",
+      "text": "Win cups or chase your best lap."
+    },
+    {
+      "title": "Split screen and online",
+      "text": "Race friends on one PC or over the internet."
+    }
+  ],
+  "tags": [
+    "Racing",
+    "Kart racer",
+    "Crossover",
+    "Online multiplayer",
+    "Split screen",
+    "Early access",
+    "Controller"
+  ],
+  "details": {
+    "developer": "Flintdisk Games",
+    "players": "1–4 local · online",
+    "online": "Online",
+    "controller": "Full controller support"
+  }
+}

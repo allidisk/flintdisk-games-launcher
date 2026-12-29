@@ -25,7 +25,7 @@
     if (document.activeElement !== el) el.focus({ preventScroll: true });
     if (scroll) {
       const shelf = el.closest('.shelf');
-      if (shelf) {
+      if (shelf && shelf.scrollWidth > shelf.clientWidth + 2) {
         const r = el.getBoundingClientRect(), s = shelf.getBoundingClientRect();
         const pad = 80;
         if (r.left < s.left + pad) shelf.scrollBy({ left: r.left - s.left - pad });
@@ -58,9 +58,12 @@
     }
     const a = cur.getBoundingClientRect();
     const ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    // A container with data-nav-stay="left right" keeps those moves inside it (the end of a grid row is a wall).
+    const box = cur.closest('[data-nav-stay]');
+    const stay = box && box.dataset.navStay.split(' ').includes(dir) ? box : null;
     let best = null, bestScore = Infinity;
     for (const el of candidates()) {
-      if (el === cur) continue;
+      if (el === cur || (stay && !stay.contains(el))) continue;
       const b = el.getBoundingClientRect();
       const bx = b.left + b.width / 2, by = b.top + b.height / 2;
       let main, cross;
@@ -72,7 +75,10 @@
       const score = main + cross * (dir === 'up' || dir === 'down' ? 0.6 : 2.2);
       if (score < bestScore) { bestScore = score; best = el; }
     }
+    const out = stay && stay.dataset['navOut' + dir[0].toUpperCase() + dir.slice(1)];
+    const outEl = !best && out ? [...(scope || document).querySelectorAll(out)].find(visible) : null;
     if (best) Nav.focus(best);
+    else if (outEl) Nav.focus(outEl);
     else if (handlers['edge-' + dir]) handlers['edge-' + dir](cur);
   }
 
@@ -96,7 +102,7 @@
     ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
     Enter: 'accept', ' ': 'accept', Escape: 'back', Backspace: 'back',
     F5: 'refresh', F11: 'fullscreen', PageUp: 'prev', PageDown: 'next', q: 'prev', e: 'next',
-    n: 'notes', m: 'more', s: 'menu', 1: 'tabPrev', 2: 'tabNext', Tab: null,
+    n: 'notes', m: 'more', s: 'menu', 1: 'tabPrev', 2: 'tabNext', v: 'layout', Tab: null,
   };
   window.addEventListener('keydown', (ev) => {
     if (ev.target && /INPUT|TEXTAREA/.test(ev.target.tagName)) return;
@@ -114,7 +120,7 @@
   });
 
   // ---------------------------------------------------------- gamepads (standard mapping)
-  const BTN = { 0: 'accept', 1: 'back', 2: 'notes', 3: 'more', 4: 'prev', 5: 'next', 6: 'tabPrev', 7: 'tabNext', 8: 'fullscreen', 9: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+  const BTN = { 0: 'accept', 1: 'back', 2: 'notes', 3: 'more', 4: 'prev', 5: 'next', 6: 'tabPrev', 7: 'tabNext', 10: 'layout', 11: 'layout', 8: 'fullscreen', 9: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
   const REPEAT_DELAY = 380, REPEAT_RATE = 95, DEAD = 0.5;
   const held = {}; // key -> { since, last }
   let prevPoll = 0, pollGap = 0; // a long gap between polls means frames were throttled: don't treat it as holding
@@ -169,11 +175,11 @@
   // ---------------------------------------------------------- button glyphs
   // Positions: south/east/west/north face buttons.
   const LABELS = {
-    xbox: { accept: ['A', 'xa'], back: ['B', 'xb'], notes: ['X', 'xx'], more: ['Y', 'xy'], prev: 'LB', next: 'RB', tabPrev: 'LT', tabNext: 'RT', menu: '☰', fullscreen: '⧉' },
-    ps: { accept: ['✕', 'ps a'], back: ['○', 'ps b'], notes: ['□', 'ps x'], more: ['△', 'ps y'], prev: 'L1', next: 'R1', tabPrev: 'L2', tabNext: 'R2', menu: 'OPT', fullscreen: 'SHR' },
-    nintendo: { accept: ['B', ''], back: ['A', ''], notes: ['Y', ''], more: ['X', ''], prev: 'L', next: 'R', tabPrev: 'ZL', tabNext: 'ZR', menu: '+', fullscreen: '−' },
+    xbox: { accept: ['A', 'xa'], back: ['B', 'xb'], notes: ['X', 'xx'], more: ['Y', 'xy'], prev: 'LB', next: 'RB', tabPrev: 'LT', tabNext: 'RT', layout: 'RS', menu: '☰', fullscreen: '⧉' },
+    ps: { accept: ['✕', 'ps a'], back: ['○', 'ps b'], notes: ['□', 'ps x'], more: ['△', 'ps y'], prev: 'L1', next: 'R1', tabPrev: 'L2', tabNext: 'R2', layout: 'R3', menu: 'OPT', fullscreen: 'SHR' },
+    nintendo: { accept: ['B', ''], back: ['A', ''], notes: ['Y', ''], more: ['X', ''], prev: 'L', next: 'R', tabPrev: 'ZL', tabNext: 'ZR', layout: 'RS', menu: '+', fullscreen: '−' },
   };
-  const KEYS = { accept: 'Enter', back: 'Esc', notes: 'N', more: 'M', prev: 'Q', next: 'E', tabPrev: '1', tabNext: '2', menu: 'S', fullscreen: 'F11', refresh: 'F5' };
+  const KEYS = { accept: 'Enter', back: 'Esc', notes: 'N', more: 'M', prev: 'Q', next: 'E', tabPrev: '1', tabNext: '2', layout: 'V', menu: 'S', fullscreen: 'F11', refresh: 'F5' };
   Nav.glyph = (action) => {
     if (inputMode !== 'pad') return KEYS[action] ? `<span class="glyph key">${KEYS[action]}</span>` : '';
     const l = LABELS[padStyle][action];

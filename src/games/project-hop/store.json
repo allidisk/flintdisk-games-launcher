@@ -1,0 +1,30 @@
+{
+  "tagline": "The library’s closed. Hop’s shift has just started.",
+  "about": [
+    "Hippin It with Hop is an early demo. Hop works the night shift at the library: sweep up, mop with Binn, take out the trash, sort the books, and find a moment to cut loose before the shift ends."
+  ],
+  "features": [
+    {
+      "title": "One night shift",
+      "text": "A short slice of Hop’s job at the library."
+    },
+    {
+      "title": "Chores with character",
+      "text": "Sweeping, mopping, trash and books."
+    },
+    {
+      "title": "Early demo",
+      "text": "A first look at the game."
+    }
+  ],
+  "tags": [
+    "Adventure",
+    "Comedy",
+    "Singleplayer",
+    "Demo"
+  ],
+  "details": {
+    "developer": "Flintdisk Games",
+    "players": "1"
+  }
+}

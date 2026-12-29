@@ -1,0 +1,34 @@
+[
+  {
+    "type": "video",
+    "src": "media/01.mp4",
+    "poster": "media/01-poster.jpg",
+    "caption": "Grab it, look around the table, pass it on"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "Your turn"
+  },
+  {
+    "type": "image",
+    "src": "media/03.jpg",
+    "caption": "Too slow? It goes to the next player"
+  },
+  {
+    "type": "video",
+    "src": "media/04.mp4",
+    "poster": "media/04-poster.jpg",
+    "caption": "Bot 2 is stunned: things go wrong fast"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "The circle has started: no getting up now"
+  },
+  {
+    "type": "image",
+    "src": "media/06.jpg",
+    "caption": "The basement"
+  }
+]

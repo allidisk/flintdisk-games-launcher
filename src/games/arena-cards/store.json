@@ -1,0 +1,40 @@
+{
+  "tagline": "Win the round, or pick a card and come back stronger.",
+  "about": [
+    "Arena Cards is a fast arena movement shooter. Bunny hop, slide, dash and grapple around the map in deathmatch rounds.",
+    "Between rounds every player except the winner picks one of three cards that changes their build, so the losers keep catching up and no two matches play out the same."
+  ],
+  "features": [
+    {
+      "title": "Cards between rounds",
+      "text": "Everyone but the round winner picks one of three build-changing cards."
+    },
+    {
+      "title": "Movement first",
+      "text": "Bunny hops, slides, dashes and a grapple."
+    },
+    {
+      "title": "Split screen for four",
+      "text": "Up to four people on one PC, locally, over LAN or on Steam."
+    },
+    {
+      "title": "Rebind everything",
+      "text": "Two bindings per action, on keyboard, mouse or controller."
+    }
+  ],
+  "tags": [
+    "Shooter",
+    "Arena",
+    "Deathmatch",
+    "Online multiplayer",
+    "Split screen",
+    "Roguelite cards",
+    "Controller"
+  ],
+  "details": {
+    "developer": "Flintdisk Games",
+    "players": "1–4 local · online",
+    "online": "Steam and LAN",
+    "controller": "Full controller support"
+  }
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "type": "video",
+    "src": "media/01.mp4",
+    "poster": "media/01-poster.jpg",
+    "caption": "Rooftops at sunset"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "Lost the round? Pick one of three cards"
+  },
+  {
+    "type": "image",
+    "src": "media/03.jpg",
+    "caption": "Jump pads, ledges and a long way down"
+  },
+  {
+    "type": "video",
+    "src": "media/04.mp4",
+    "poster": "media/04-poster.jpg",
+    "caption": "A free-for-all in the arena"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "Main Street"
+  },
+  {
+    "type": "image",
+    "src": "media/06.jpg",
+    "caption": "Cover, ramps and jump pads in the arena"
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "type": "image",
+    "src": "media/01.jpg",
+    "caption": "Overnight Library: four fighters, one big bookshelf"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "Choose your fighter"
+  },
+  {
+    "type": "image",
+    "src": "media/03.jpg",
+    "caption": "Story mode: one wordless story, more than 40 chapters"
+  },
+  {
+    "type": "image",
+    "src": "media/04.jpg",
+    "caption": "Cutscenes tell the story without a word"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "Side-scrolling chapters between the fights"
+  },
+  {
+    "type": "image",
+    "src": "media/06.jpg",
+    "caption": "A story chapter's hub"
+  },
+  {
+    "type": "image",
+    "src": "media/07.jpg",
+    "caption": "The Uling Maker: build your own fighter"
+  }
+]

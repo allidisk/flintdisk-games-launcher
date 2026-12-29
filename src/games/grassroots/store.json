@@ -1,0 +1,39 @@
+{
+  "tagline": "Lead a living swarm across a planet that never ends.",
+  "about": [
+    "Grassroots is a co-op survival adventure. You play a tiny Captain leading a swarm of little plant creatures called Sprouts. Each day you land somewhere new on a huge planet to explore, fight and gather, then round everyone up before night falls.",
+    "Throw Sprouts at whatever is in your way, breed new kinds, and build a camp that can survive the dark. Bring up to four friends online."
+  ],
+  "features": [
+    {
+      "title": "A living swarm",
+      "text": "Command dozens of Sprouts and throw them at anything."
+    },
+    {
+      "title": "Over 40 kinds of Sprout",
+      "text": "Breed and raise new ones, each with its own strengths."
+    },
+    {
+      "title": "A world that never ends",
+      "text": "Every day lands you somewhere new."
+    },
+    {
+      "title": "Online co-op",
+      "text": "Play with up to four friends."
+    }
+  ],
+  "tags": [
+    "Adventure",
+    "Survival",
+    "Co-op",
+    "Online multiplayer",
+    "Strategy",
+    "Controller"
+  ],
+  "details": {
+    "developer": "Flintdisk Games",
+    "players": "1–4 online",
+    "online": "Steam co-op",
+    "controller": "Controller supported"
+  }
+}

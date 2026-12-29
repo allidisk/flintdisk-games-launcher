@@ -1,0 +1,33 @@
+[
+  {
+    "type": "video",
+    "src": "media/01.mp4",
+    "poster": "media/01-poster.jpg",
+    "caption": "World 1"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "Title screen"
+  },
+  {
+    "type": "image",
+    "src": "media/03.jpg",
+    "caption": "Fruit everywhere"
+  },
+  {
+    "type": "image",
+    "src": "media/04.jpg",
+    "caption": "World 1-3"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "World 3"
+  },
+  {
+    "type": "image",
+    "src": "media/06.jpg",
+    "caption": "A boss at the end of every world"
+  }
+]

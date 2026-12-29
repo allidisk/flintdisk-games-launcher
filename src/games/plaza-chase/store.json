@@ -1,0 +1,38 @@
+{
+  "tagline": "One Runner. Everyone else is chasing.",
+  "about": [
+    "Plaza Chase is an online asymmetric chase game for 2 to 8 players. One player is the Runner and everyone else is a Chaser. The Runner gets a 10-second head start and has to survive until the timer runs out; if any Chaser touches them, the Chasers win.",
+    "The Runner sees every Chaser on the map. The Chasers only see each other, with a meter that says how close the Runner is and a Spot ability that marks them for three seconds. Everyone can dash."
+  ],
+  "features": [
+    {
+      "title": "Asymmetric chase",
+      "text": "One Runner against up to seven Chasers."
+    },
+    {
+      "title": "Five maps",
+      "text": "Town Plaza, Hedge Maze, Timber Yard, Pond Park and Castle Courtyard, or shuffle every round."
+    },
+    {
+      "title": "Spot and Dash",
+      "text": "Chasers mark the Runner; everyone dashes."
+    },
+    {
+      "title": "13 character styles",
+      "text": "Pick one in the menu or the lobby."
+    }
+  ],
+  "tags": [
+    "Party",
+    "Online multiplayer",
+    "Asymmetric",
+    "Chase",
+    "Controller"
+  ],
+  "details": {
+    "developer": "Flintdisk Games",
+    "players": "2–8 online",
+    "online": "Online",
+    "controller": "Full controller support"
+  }
+}

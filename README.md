@@ -31,12 +31,13 @@ Games go to `%USERPROFILE%\Flintdisk Games` (change it in Settings). The folder 
 | Controller | Keyboard | Does |
 |---|---|---|
 | D-pad / left stick | Arrows | Move |
-| A | Enter | Play / Install / Update |
+| A | Enter | Library: play / update. Downloads: open the game's page |
 | B | Esc | Back |
-| X | N | Patch notes |
+| X | N | Library: open the game's page. On a page: patch notes |
 | Y | M | Options (folder, reinstall, uninstall, GitHub) |
 | LB / RB | Q / E | Previous / next game |
 | LT / RT | 1 / 2 | Library / Downloads |
+| L3 / R3 | V | Next layout (Row, Grid, List) |
 | Menu | S | Settings |
 | View | F11 | Full screen |
 | | F5 | Check for updates |
@@ -55,6 +56,27 @@ controller while a game has focus.
 - Releases for the launcher itself are tagged `vX.Y.Z` and need both the `-portable.exe` and the `-setup.exe`;
   the portable copy replaces its own file, the installed copy runs the new installer silently.
 - Games that update themselves (G-Fighter, Arena Cards, ...) still work. The launcher just offers the update too.
+
+## Game pages
+
+Every game has a full page: its trailers, screenshots and short clips, a description, feature highlights, tags,
+details (players, online, controls, platforms, version, size, play time) and the latest patch notes, with more
+games from the same folder at the bottom. Open it with A on a game in Downloads, with X in the Library, or with
+the **i** button next to Play. On a page, LB / RB go to the previous or next game, a screenshot opens full screen,
+and B goes back.
+
+The text is in `src/games/<id>/store.json` (tagline, about, features, tags, details). Screenshots and clips are
+made by `node tools/make-media.js [id ...]` from `tools/media.json`, which points at recordings in the games'
+own folders under Documents, or at the launcher's own captures in `tools/art-src/captures/` (not in the repo).
+Those captures were recorded with each game's own test modes (bots or scripted players) on scratch copies of
+the projects, in Godot's Movie Maker on a hidden desktop. Keep each game's media to about 5 MB.
+
+## Layouts
+
+The shelf has three layouts: **Row** (the big hero with a row of games under it), **Grid** (a small hero strip
+and every game in tiles) and **List** (a list of games on the left, the selected game large on the right).
+Library and Downloads each remember their own: change them with the buttons at the right of the shelf heading,
+V, or L3 / R3.
 
 ## Trailers
 

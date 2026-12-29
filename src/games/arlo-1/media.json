@@ -1,0 +1,33 @@
+[
+  {
+    "type": "video",
+    "src": "media/01.mp4",
+    "poster": "media/01-poster.jpg",
+    "caption": "Industrial District, Zone 1"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "Title screen"
+  },
+  {
+    "type": "image",
+    "src": "media/03.jpg",
+    "caption": "Spread shot"
+  },
+  {
+    "type": "image",
+    "src": "media/04.jpg",
+    "caption": "Zone 1, Act 1"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "A boss drops in"
+  },
+  {
+    "type": "image",
+    "src": "media/06.jpg",
+    "caption": "Blast it before it lands"
+  }
+]

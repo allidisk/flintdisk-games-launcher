@@ -1,0 +1,39 @@
+{
+  "tagline": "Keep the session going. Come out on top.",
+  "about": [
+    "Share Simulator is a first-person party game for 2 to 6 friends sharing a dab rig in a messy basement, built around shared resources, individual scores, roguelike item builds and escalating chaos.",
+    "Players need each other to keep the session going, but nobody needs anyone else to win. For adults only: it contains drug references and depicts drug use."
+  ],
+  "features": [
+    {
+      "title": "A shared-resource dilemma",
+      "text": "Gel and butane run out for everyone."
+    },
+    {
+      "title": "Roguelike builds",
+      "text": "Items and synergies change every match."
+    },
+    {
+      "title": "Social chaos",
+      "text": "Physics, slapstick and disasters that keep escalating."
+    },
+    {
+      "title": "12 to 18 minutes",
+      "text": "A match is about a quarter of an hour."
+    }
+  ],
+  "tags": [
+    "Party",
+    "Online multiplayer",
+    "First person",
+    "Comedy",
+    "Roguelike",
+    "18+"
+  ],
+  "details": {
+    "developer": "Flintdisk Games",
+    "players": "2–6 online",
+    "online": "Online",
+    "controller": "Keyboard and mouse"
+  }
+}

@@ -1,0 +1,33 @@
+[
+  {
+    "type": "video",
+    "src": "media/01.mp4",
+    "poster": "media/01-poster.jpg",
+    "caption": "Blastick, the rival robot"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "Servo drops in"
+  },
+  {
+    "type": "image",
+    "src": "media/03.jpg",
+    "caption": "The dam"
+  },
+  {
+    "type": "image",
+    "src": "media/04.jpg",
+    "caption": "Underwater"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "Mind the fish"
+  },
+  {
+    "type": "image",
+    "src": "media/06.jpg",
+    "caption": "Arlo vs Blastick"
+  }
+]

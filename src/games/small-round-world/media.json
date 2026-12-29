@@ -1,0 +1,38 @@
+[
+  {
+    "type": "video",
+    "src": "media/01.mp4",
+    "poster": "media/01-poster.jpg",
+    "caption": "Heart Adrift, from the first world"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "Catch the falling stars before their pieces fade"
+  },
+  {
+    "type": "image",
+    "src": "media/03.jpg",
+    "caption": "Kip, the silent shepherd"
+  },
+  {
+    "type": "image",
+    "src": "media/04.jpg",
+    "caption": "Every little world has a far side"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "Leap Stars fling Kip from planet to planet"
+  },
+  {
+    "type": "image",
+    "src": "media/06.jpg",
+    "caption": "You got a Heart!"
+  },
+  {
+    "type": "image",
+    "src": "media/07.jpg",
+    "caption": "Three save files"
+  }
+]

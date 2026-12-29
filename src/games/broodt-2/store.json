@@ -1,0 +1,39 @@
+{
+  "tagline": "Eight worlds. One princess. Made in eight weeks.",
+  "about": [
+    "Broodt 2 is the 1989 sequel, made by a brand-new team in eight weeks so it would be ready for Christmas. Broodt, the strongest man in the kingdom, was to marry Princess Brodette in the spring, until King Rex of the next kingdom carried her off.",
+    "Cross eight worlds, from the Kingdom and the Desert to the City in the Clouds, the Pirate Sea, the King’s Castle and the Moon, to win her back."
+  ],
+  "features": [
+    {
+      "title": "Eight worlds",
+      "text": "The last one is a secret."
+    },
+    {
+      "title": "A new team’s first game",
+      "text": "Everybody did their best until the last night."
+    },
+    {
+      "title": "Wing shoes and melons",
+      "text": "Fly for 15 seconds, or get your hearts back."
+    },
+    {
+      "title": "Genuine 8-bit",
+      "text": "Looks, sounds and plays like a 1989 cartridge."
+    }
+  ],
+  "tags": [
+    "Platformer",
+    "Retro",
+    "8-bit",
+    "Singleplayer",
+    "Controller"
+  ],
+  "details": {
+    "developer": "Windysoft Entertainment",
+    "released": "1989 (W-01S)",
+    "players": "1",
+    "controller": "Full controller support"
+  },
+  "pixel": true
+}

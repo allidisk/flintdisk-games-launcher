@@ -1,0 +1,37 @@
+{
+  "tagline": "Hop between tiny planets. Gather the Hearts.",
+  "about": [
+    "Small Round World is a 3D planet-hopping platformer. Kip, a silent shepherd in a red poncho, walks all the way round tiny planets and leaps between them on shooting stars, collecting Hearts.",
+    "Run, spin, dive and ground pound across little worlds where every far side hides something. Catch falling stars before their pieces fade, light the lanterns, and follow the voice that guides you."
+  ],
+  "features": [
+    {
+      "title": "Round worlds",
+      "text": "Walk all the way round every planet."
+    },
+    {
+      "title": "A full moveset",
+      "text": "Spin, high jump, dive, belly slide and ground pound."
+    },
+    {
+      "title": "Leap Stars",
+      "text": "Fly from planet to planet along the stars."
+    },
+    {
+      "title": "Hearts to find",
+      "text": "Each level ends when Kip finds its Heart."
+    }
+  ],
+  "tags": [
+    "Platformer",
+    "3D",
+    "Collectathon",
+    "Singleplayer",
+    "Controller"
+  ],
+  "details": {
+    "developer": "Flintdisk Games",
+    "players": "1",
+    "controller": "Full controller support"
+  }
+}

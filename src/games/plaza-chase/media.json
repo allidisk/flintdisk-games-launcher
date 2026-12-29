@@ -1,0 +1,39 @@
+[
+  {
+    "type": "video",
+    "src": "media/01.mp4",
+    "poster": "media/01-poster.jpg",
+    "caption": "Run and hide: the Runner’s head start in Pond Park"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "Chasers only get a meter that says how close the Runner is"
+  },
+  {
+    "type": "image",
+    "src": "media/03.jpg",
+    "caption": "Ducking along the hedges with a Chaser closing in"
+  },
+  {
+    "type": "video",
+    "src": "media/04.mp4",
+    "poster": "media/04-poster.jpg",
+    "caption": "Released! Chasing the Runner through Castle Courtyard"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "Hot! The Runner is close"
+  },
+  {
+    "type": "image",
+    "src": "media/06.jpg",
+    "caption": "Ten seconds to get away"
+  },
+  {
+    "type": "image",
+    "src": "media/07.jpg",
+    "caption": "Caught!"
+  }
+]

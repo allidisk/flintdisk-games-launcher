@@ -1,0 +1,32 @@
+[
+  {
+    "type": "image",
+    "src": "media/01.jpg",
+    "caption": "The Captain and the swarm"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "Raise over 40 kinds of Sprout"
+  },
+  {
+    "type": "image",
+    "src": "media/03.jpg",
+    "caption": "Throw Sprouts at whatever's in the way"
+  },
+  {
+    "type": "image",
+    "src": "media/04.jpg",
+    "caption": "Big creatures take the whole swarm"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "Play online with up to 4 friends"
+  },
+  {
+    "type": "image",
+    "src": "media/06.jpg",
+    "caption": "Build a camp and survive the night"
+  }
+]

@@ -202,10 +202,12 @@ function gameView(game) {
     rating: game.rating || null,
     ageGate: game.ageGate || null,
     accent: game.accent,
-    repo: game.repo,
     final: !!game.final,
     selfUpdates: !!game.selfUpdates,
     hidden: (settings.hidden || []).includes(game.id),
+    store: storeOf(game),
+    platforms: Object.keys(game.platforms || {}),
+    repo: game.repo,
     group: game.group || null,
     supported: !!plat,
     art: { dim: game.dim || 1, cover: `../games/${game.id}/cover.jpg`, thumb: `../games/${game.id}/thumb.jpg`, logo: `../games/${game.id}/logo.png`, trailers: (game.trailers || []).map((t) => ({ src: `../games/${game.id}/${t.file}`, title: t.title })) },
@@ -220,6 +222,24 @@ function gameView(game) {
     running: running.has(game.id),
     job: job ? { phase: job.phase, received: job.received, total: job.total, speed: job.speed, queued: job.queued, update: job.update } : null,
   };
+}
+
+// Store pages: src/games/<id>/store.json (text, tags, details) and media.json (screenshots and clips, made by
+// tools/make-media.js). Read once; trailers come first in the gallery.
+const storeCache = new Map();
+function storeOf(game) {
+  if (storeCache.has(game.id)) return storeCache.get(game.id);
+  const dir = path.join(__dirname, 'games', game.id);
+  const read = (f, d) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return d; } };
+  const st = read('store.json', {});
+  const url = (p) => `../games/${game.id}/${p}`;
+  const media = [
+    ...(game.trailers || []).map((t) => ({ type: 'video', src: url(t.file), caption: t.title, trailer: true })),
+    ...read('media.json', []).map((m) => ({ ...m, src: url(m.src), poster: m.poster ? url(m.poster) : null })),
+  ];
+  const v = { pixel: !!st.pixel, tagline: st.tagline || '', about: st.about || [], features: st.features || [], tags: st.tags || [], details: st.details || {}, media };
+  storeCache.set(game.id, v);
+  return v;
 }
 
 // Shelf folders, with the art they borrow from their games.

@@ -110,10 +110,10 @@ function buildShelf() {
     el.dataset.focus = '';
     el.dataset.id = g.id;
     el.dataset.navUp = '#actions .btn';
-    el.innerHTML = `<img class="thumb" src="${g.art.thumb}" alt="" loading="lazy"><div class="fade"></div><img class="clogo" src="${g.art.logo}" alt="${esc(g.name)}"><div class="badge" hidden></div><div class="cbar" hidden><i></i></div>`;
+    el.innerHTML = `<img class="thumb" src="${g.art.thumb}" alt="" loading="lazy"><div class="fade"></div><img class="clogo" src="${g.art.logo}" alt="${esc(g.name)}"><div class="badge" hidden></div><div class="cinfo"><b>${esc(g.name)}</b><small></small></div><div class="cbar" hidden><i></i></div>`;
     el.addEventListener('navfocus', () => select(g.id));
     el.addEventListener('click', () => select(g.id));
-    el.addEventListener('dblclick', () => primaryAction());
+    el.addEventListener('dblclick', () => { if (tab === 'downloads') openPage(g.id); else primaryAction(); });
     shelf.appendChild(el);
     cards.set(g.id, el);
   }
@@ -237,6 +237,7 @@ function updateCard(g) {
   badge.hidden = !html;
   badge.className = 'badge ' + cls;
   badge.innerHTML = html;
+  $('.cinfo small', el).textContent = cardStatus(g);
   const bar = $('.cbar', el);
   bar.hidden = !(g.job && !g.job.queued);
   if (g.job && g.job.total) $('i', bar).style.width = `${(g.job.received / g.job.total) * 100}%`;
@@ -355,6 +356,7 @@ function actionsFor(g) {
   else if (g.latest && g.latest.hasAsset) list.push({ role: 'primary', cls: 'primary', icon: ICON.download, label: 'Install', hint: 'Install', run: () => launcher.install(g.id) });
   else list.push({ role: 'primary', cls: 'primary', icon: ICON.clock, label: g.checkError === 'No release yet' ? 'Coming soon' : 'Unavailable', disabled: true });
   if (g.art.trailers.length) list.push({ role: 'trailer', cls: 'square', icon: ICON.film, title: g.art.trailers.length > 1 ? `Watch trailers (${g.art.trailers.length})` : 'Watch trailer', hint: g.art.trailers.length > 1 ? 'Trailers' : 'Trailer', run: () => openTrailer(g.id) });
+  list.push({ role: 'page', cls: 'square', icon: ICON.info, title: 'Game page', hint: 'Game page', run: () => openPage(g.id) });
   if (g.latest) list.push({ role: 'notes', cls: 'square', icon: ICON.notes, title: 'Patch notes', hint: 'Patch notes', run: () => openNotes(g.id) });
   list.push({ role: 'more', cls: 'square', icon: ICON.more, title: 'More options', hint: 'Options', run: () => openMenu(g.id) });
   return list;
@@ -514,10 +516,10 @@ function closeModal() {
   if (layer.hidden) return false;
   layer.hidden = true;
   modal.innerHTML = '';
-  Nav.setScope(null);
+  Nav.setScope(pageOpen() ? page : null);
   if (modalOnClose) modalOnClose();
   if (returnFocus && returnFocus.isConnected && !returnFocus.closest('[hidden]')) Nav.focus(returnFocus);
-  else Nav.focus(currentCard());
+  else Nav.focus(pageOpen() ? $('[data-focus]', page) : currentCard());
   renderHints();
   return true;
 }
@@ -781,21 +783,29 @@ async function selfButton() {
 let padConnected = false;
 function renderHints() {
   if (S) renderShelfSummary();   // the tab glyphs follow the input (keys or controller)
+  if (typeof renderViews === 'function') renderViews();
   const cur = Nav.current();
   const inModal = !layer.hidden;
   const h = [];
-  const accept = cur && cur.dataset.hint ? cur.dataset.hint : cur && cur.classList.contains('card') ? (($('#actions [data-role="primary"]') || {}).dataset || {}).hint || 'Select' : 'Select';
+  const accept = cur && cur.dataset.hint ? cur.dataset.hint : cur && cur.dataset.id && cur.classList.contains('card') && tab === 'downloads' ? 'Game page' : cur && cur.classList.contains('card') ? (($('#actions [data-role="primary"]') || {}).dataset || {}).hint || 'Select' : 'Select';
   h.push(`<span class="hint">${Nav.glyph('accept')}${esc(accept)}</span>`);
   if (inModal) h.push(`<span class="hint">${Nav.glyph('back')}Back</span>`);
-  else {
+  else if (pageOpen()) {
+    const g = game(pageId);
+    h.push(`<span class="hint">${Nav.glyph('back')}Back</span>`);
+    if (g && g.latest) h.push(`<span class="hint">${Nav.glyph('notes')}Patch notes</span>`);
+    h.push(`<span class="hint">${Nav.glyph('more')}Options</span>`);
+    h.push(`<span class="hint">${Nav.glyph('prev')}${Nav.glyph('next')}Switch game</span>`);
+  } else {
     const g = selected();
     if (openGroup) h.push(`<span class="hint">${Nav.glyph('back')}All games</span>`);
     if (!heroFolder && !emptyTab()) {
-      if (g && g.latest) h.push(`<span class="hint">${Nav.glyph('notes')}Patch notes</span>`);
+      if (g && tab === 'library') h.push(`<span class="hint">${Nav.glyph('notes')}Game page</span>`);
       h.push(`<span class="hint">${Nav.glyph('more')}Options</span>`);
     }
     if (!emptyTab()) h.push(`<span class="hint">${Nav.glyph('prev')}${Nav.glyph('next')}Switch game</span>`);
     h.push(tab === 'library' ? `<span class="hint">${Nav.glyph('tabNext')}Downloads</span>` : `<span class="hint">${Nav.glyph('tabPrev')}Library</span>`);
+    h.push(`<span class="hint">${Nav.glyph('layout')}${LAYOUTS.find((x) => x.id === layoutOf()).name} view</span>`);
     h.push(`<span class="hint">${Nav.glyph('menu')}Settings</span>`);
   }
   h.push('<span class="sp"></span>');
@@ -826,6 +836,7 @@ function cycle(step) {
 
 Nav.on('back', () => {
   if (closeModal()) return;
+  if (closePage()) return;
   const cur = Nav.current();
   if (!cur || !cur.classList.contains('card')) Nav.focus(currentCard());
   else closeFolder();   // on the shelf inside a folder: back out to the library
@@ -834,20 +845,27 @@ Nav.on('accept', (cur) => {
   if (cur && 'empty' in cur.dataset) { cur.click(); return true; }
   if (cur && cur.dataset.folder) { openFolder(cur.dataset.folder); return true; }
   if (cur && cur.dataset.back) { closeFolder(); return true; }
-  if (cur && cur.classList.contains('card')) { select(cur.dataset.id); primaryAction(); return true; }
+  if (cur && cur.classList.contains('card')) { select(cur.dataset.id); if (tab === 'downloads') openPage(cur.dataset.id); else primaryAction(); return true; }
   return false;
 });
 $('#tabs').addEventListener('click', (ev) => { const b = ev.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
-Nav.on('tabPrev', () => { if (layer.hidden) setTab('library'); });
-Nav.on('tabNext', () => { if (layer.hidden) setTab('downloads'); });
-Nav.on('prev', () => { if (layer.hidden) cycle(-1); });
-Nav.on('next', () => { if (layer.hidden) cycle(1); });
-Nav.on('notes', () => { if (!layer.hidden || heroFolder) return; const g = selected(); if (g && g.latest) openNotes(g.id); });
-Nav.on('more', () => { if (layer.hidden && !heroFolder) openMenu(selectedId); });
+Nav.on('tabPrev', () => { if (layer.hidden && !pageOpen()) setTab('library'); });
+Nav.on('tabNext', () => { if (layer.hidden && !pageOpen()) setTab('downloads'); });
+Nav.on('layout', () => { if (layer.hidden && !pageOpen()) cycleLayout(); });
+Nav.on('prev', () => { if (!layer.hidden) { if (galleryAt) $('#gv-prev').click(); return; } if (pageOpen()) pageStep(-1); else cycle(-1); });
+Nav.on('next', () => { if (!layer.hidden) { if (galleryAt) $('#gv-next').click(); return; } if (pageOpen()) pageStep(1); else cycle(1); });
+// X / N: the game page from the shelf; on the page, its patch notes.
+Nav.on('notes', () => {
+  if (!layer.hidden) return;
+  if (pageOpen()) { const g = game(pageId); if (g && g.latest) openNotes(g.id); return; }
+  if (heroFolder || emptyTab()) return;
+  const g = selected(); if (g) openPage(g.id);
+});
+Nav.on('more', () => { if (!layer.hidden) return; if (pageOpen()) openMenu(pageId); else if (!heroFolder && !emptyTab()) openMenu(selectedId); });
 Nav.on('menu', () => { if (layer.hidden) openSettings(); else closeModal(); });
 Nav.on('refresh', () => refresh());
 Nav.on('fullscreen', () => launcher.win('fullscreen'));
-Nav.on('scroll', (dy) => { const sc = $('#notes-scroll') || $('.modal .body'); if (!layer.hidden && sc) sc.scrollBy({ top: dy }); });
+Nav.on('scroll', (dy) => { const sc = $('#notes-scroll') || $('.modal .body'); if (!layer.hidden && sc) sc.scrollBy({ top: dy }); else if (layer.hidden && pageOpen()) pageScroll.scrollBy({ top: dy }); });
 // In the patch notes, up/down scroll the text before leaving it.
 const scrollFirst = (dy) => () => {
   const sc = $('#notes-scroll');
@@ -916,9 +934,9 @@ function setTab(t, keepId) {
   for (const g of S.games) updateCard(g);
   updateFolders();
   renderShelfSummary();
+  applyLayout();
   renderDetails(true);
   renderHints();
-  shelf.scrollLeft = 0;
   Nav.focus(currentCard());
 }
 
@@ -935,6 +953,8 @@ function applyState(next) {
   if (!game(selectedId) || game(selectedId).hidden) { const k = order.find((x) => !x.startsWith('folder:') && game(x) && !game(x).hidden); if (!k) selectedId = (shown()[0] || S.games[0]).id; }
   fixSelection(order);
   buildShelf();
+  if (typeof applyLayout === 'function' && !applyState.laidOut) { applyState.laidOut = true; applyLayout(); }
+  if (typeof pageOpen === 'function' && pageOpen()) { const pg = game(pageId); if (!pg || pg.hidden) closePage(); else renderPage(false); }
   for (const g of S.games) updateCard(g);
   updateFolders();
   renderShelfSummary();

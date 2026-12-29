@@ -1,0 +1,33 @@
+[
+  {
+    "type": "video",
+    "src": "media/01.mp4",
+    "poster": "media/01-poster.jpg",
+    "caption": "World 1: The Kingdom"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "King Rex has stolen Princess Brodette"
+  },
+  {
+    "type": "image",
+    "src": "media/03.jpg",
+    "caption": "World 2: The Desert"
+  },
+  {
+    "type": "image",
+    "src": "media/04.jpg",
+    "caption": "World 3: City in the Clouds"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "World 4: The Pirate Sea"
+  },
+  {
+    "type": "image",
+    "src": "media/06.jpg",
+    "caption": "World 4-2"
+  }
+]

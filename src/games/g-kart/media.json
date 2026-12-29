@@ -1,0 +1,28 @@
+[
+  {
+    "type": "video",
+    "src": "media/01.mp4",
+    "poster": "media/01-poster.jpg",
+    "caption": "A lap of the rink"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "Twelve racers on the grid"
+  },
+  {
+    "type": "image",
+    "src": "media/03.jpg",
+    "caption": "Rooftop run under the aurora"
+  },
+  {
+    "type": "image",
+    "src": "media/04.jpg",
+    "caption": "Item boxes and crossover racers"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "Grand Prix cups and the podium"
+  }
+]

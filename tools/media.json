@@ -1,0 +1,575 @@
+{
+ "_about": "Store-page screenshots and clips, taken from the games' own recordings in Documents. Paths are relative to %USERPROFILE%\\Documents. v+t: a frame at t seconds; img: a picture; clip: a short video from `from` for `dur` seconds. pixel: scale without smoothing. Run: node tools/make-media.js [id...]",
+ "g-fighter": {
+  "items": [
+   {
+    "v": "g-fighter/build/G-Fighter_1.0_Trailer.mp4",
+    "t": 13.3,
+    "cap": "Overnight Library: four fighters, one big bookshelf"
+   },
+   {
+    "v": "g-fighter/build/G-Fighter_1.0_Trailer.mp4",
+    "t": 8,
+    "cap": "Choose your fighter"
+   },
+   {
+    "v": "g-fighter/build/G-Fighter_1.0_Trailer.mp4",
+    "t": 29.3,
+    "cap": "Story mode: one wordless story, more than 40 chapters"
+   },
+   {
+    "v": "g-fighter/build/G-Fighter_1.0_Trailer.mp4",
+    "t": 34.7,
+    "cap": "Cutscenes tell the story without a word"
+   },
+   {
+    "v": "g-fighter/build/G-Fighter_1.0_Trailer.mp4",
+    "t": 40,
+    "cap": "Side-scrolling chapters between the fights"
+   },
+   {
+    "img": "g-fighter/chapter29_hub.png",
+    "cap": "A story chapter's hub"
+   },
+   {
+    "v": "g-fighter/build/G-Fighter_1.0_Trailer.mp4",
+    "t": 50.7,
+    "cap": "The Uling Maker: build your own fighter"
+   }
+  ]
+ },
+ "grassroots": {
+  "items": [
+   {
+    "v": "project-seedling/build/trailer/Grassroots_trailer.mp4",
+    "t": 3.7,
+    "cap": "The Captain and the swarm"
+   },
+   {
+    "v": "project-seedling/build/trailer/Grassroots_trailer.mp4",
+    "t": 25.8,
+    "cap": "Raise over 40 kinds of Sprout"
+   },
+   {
+    "v": "project-seedling/build/trailer/Grassroots_trailer.mp4",
+    "t": 33.2,
+    "cap": "Throw Sprouts at whatever's in the way"
+   },
+   {
+    "v": "project-seedling/build/trailer/Grassroots_trailer.mp4",
+    "t": 40.6,
+    "cap": "Big creatures take the whole swarm"
+   },
+   {
+    "v": "project-seedling/build/trailer/Grassroots_trailer.mp4",
+    "t": 62.7,
+    "cap": "Play online with up to 4 friends"
+   },
+   {
+    "v": "project-seedling/build/trailer/Grassroots_trailer.mp4",
+    "t": 77.5,
+    "cap": "Build a camp and survive the night"
+   }
+  ]
+ },
+ "small-round-world": {
+  "items": [
+   {
+    "clip": "small-round-world/recordings/adrift_level.mp4",
+    "from": 30,
+    "dur": 15,
+    "cap": "Heart Adrift, from the first world"
+   },
+   {
+    "v": "small-round-world/recordings/adrift_level.mp4",
+    "t": 37.5,
+    "cap": "Catch the falling stars before their pieces fade"
+   },
+   {
+    "img": "small-round-world/recordings/kip_spin.png",
+    "cap": "Kip, the silent shepherd"
+   },
+   {
+    "v": "small-round-world/recordings/adrift_level.mp4",
+    "t": 42.5,
+    "cap": "Every little world has a far side"
+   },
+   {
+    "img": "small-round-world/recordings/leap_star.png",
+    "cap": "Leap Stars fling Kip from planet to planet"
+   },
+   {
+    "img": "small-round-world/recordings/kip_heart_cheer.png",
+    "cap": "You got a Heart!"
+   },
+   {
+    "img": "small-round-world/recordings/file_select.png",
+    "cap": "Three save files"
+   }
+  ]
+ },
+ "g-kart": {
+  "items": [
+   {
+    "clip": "g-kart/sound_test.mp4",
+    "from": 1,
+    "dur": 15,
+    "cap": "A lap of the rink"
+   },
+   {
+    "img": "g-kart/heist_preview_hall.png",
+    "cap": "Twelve racers on the grid"
+   },
+   {
+    "img": "g-kart/heist_preview_roof.png",
+    "cap": "Rooftop run under the aurora"
+   },
+   {
+    "v": "g-kart/sound_test.mp4",
+    "t": 18.75,
+    "cap": "Item boxes and crossover racers"
+   },
+   {
+    "img": "g-kart/gp_preview.png",
+    "cap": "Grand Prix cups and the podium"
+   }
+  ]
+ },
+ "project-hop": {
+  "items": [
+   {
+    "img": "project-hop/screenshots/menu_title.png",
+    "cap": "Hippin It with Hop"
+   },
+   {
+    "img": "project-hop/screenshots/1_the_library.png",
+    "cap": "The library after closing"
+   },
+   {
+    "img": "project-hop/screenshots/2_binn_mop.png",
+    "cap": "Binn and the mop"
+   },
+   {
+    "img": "project-hop/screenshots/3_hop_sweeps.png",
+    "cap": "Hop sweeps up"
+   },
+   {
+    "img": "project-hop/screenshots/5_hop_sorts_books.png",
+    "cap": "Sorting the books"
+   },
+   {
+    "img": "project-hop/screenshots/6_hop_cuts_loose.png",
+    "cap": "Hop cuts loose"
+   },
+   {
+    "img": "project-hop/screenshots/7_end_of_shift.png",
+    "cap": "End of the shift"
+   }
+  ]
+ },
+ "arlo-1": {
+  "pixel": true,
+  "items": [
+   {
+    "clip": "arlo-robot/recordings/arlo_gameplay.mp4",
+    "from": 18,
+    "dur": 15,
+    "cap": "Industrial District, Zone 1"
+   },
+   {
+    "v": "arlo-robot/recordings/arlo_gameplay.mp4",
+    "t": 11.6,
+    "cap": "Title screen"
+   },
+   {
+    "v": "arlo-robot/recordings/arlo_gameplay.mp4",
+    "t": 34.7,
+    "cap": "Spread shot"
+   },
+   {
+    "v": "arlo-robot/recordings/arlo_gameplay.mp4",
+    "t": 50.1,
+    "cap": "Zone 1, Act 1"
+   },
+   {
+    "v": "arlo-robot/recordings/arlo_gameplay.mp4",
+    "t": 65.5,
+    "cap": "A boss drops in"
+   },
+   {
+    "v": "arlo-robot/recordings/arlo_gameplay.mp4",
+    "t": 73.3,
+    "cap": "Blast it before it lands"
+   }
+  ]
+ },
+ "arlo-2": {
+  "pixel": true,
+  "items": [
+   {
+    "clip": "arlo-robot-2/recordings/arlo2_preview.mp4",
+    "from": 14,
+    "dur": 15,
+    "cap": "Arlo and Zip, together"
+   },
+   {
+    "v": "arlo-robot-2/recordings/arlo2_preview.mp4",
+    "t": 1.75,
+    "cap": "Industrial District, Zone 1"
+   },
+   {
+    "v": "arlo-robot-2/recordings/arlo2_preview.mp4",
+    "t": 26.3,
+    "cap": "Zip follows Arlo everywhere"
+   },
+   {
+    "v": "arlo-robot-2/recordings/arlo2_preview.mp4",
+    "t": 29.8,
+    "cap": "Spikes and drones"
+   },
+   {
+    "v": "arlo-robot-2/recordings/arlo2_preview.mp4",
+    "t": 36.8,
+    "cap": "Spread shot"
+   }
+  ]
+ },
+ "arlo-3": {
+  "pixel": true,
+  "items": [
+   {
+    "clip": "arlo-robot-3/docs/blastick_boss_v2.mp4",
+    "from": 5,
+    "dur": 15,
+    "cap": "Blastick, the rival robot"
+   },
+   {
+    "v": "arlo-robot-3/docs/blastick_boss_v2.mp4",
+    "t": 7.7,
+    "cap": "Servo drops in"
+   },
+   {
+    "v": "arlo-robot-3/docs/dam_act1_run.mp4",
+    "t": 12.4,
+    "cap": "The dam"
+   },
+   {
+    "v": "arlo-robot-3/docs/dam_act1_run.mp4",
+    "t": 27.2,
+    "cap": "Underwater"
+   },
+   {
+    "v": "arlo-robot-3/docs/dam_act1_run.mp4",
+    "t": 42,
+    "cap": "Mind the fish"
+   },
+   {
+    "v": "arlo-robot-3/docs/blastick_boss_v2.mp4",
+    "t": 16.9,
+    "cap": "Arlo vs Blastick"
+   }
+  ]
+ },
+ "arlo-triple": {
+  "pixel": true,
+  "items": [
+   {
+    "clip": "arlo-triple-attack/docs/game_select_v1.mp4",
+    "from": 3,
+    "dur": 15,
+    "cap": "Pick a game"
+   },
+   {
+    "v": "arlo-triple-attack/docs/game_select_v1.mp4",
+    "t": 14.4,
+    "cap": "Three games on one cartridge"
+   },
+   {
+    "v": "arlo-robot/recordings/arlo_gameplay.mp4",
+    "t": 34.7,
+    "cap": "Arlo the Robot (1993)"
+   },
+   {
+    "v": "arlo-robot-2/recordings/arlo2_preview.mp4",
+    "t": 26.3,
+    "cap": "Arlo the Robot 2 (1994)"
+   },
+   {
+    "v": "arlo-triple-attack/docs/game_select_v1.mp4",
+    "t": 30.7,
+    "cap": "Arlo the Robot 3 (1995)"
+   },
+   {
+    "v": "arlo-robot-3/docs/dam_act1_run.mp4",
+    "t": 27.2,
+    "cap": "Every zone of all three games"
+   }
+  ]
+ },
+ "broodt": {
+  "pixel": true,
+  "items": [
+   {
+    "clip": "broodt/docs/world1.mp4",
+    "from": 14,
+    "dur": 15,
+    "cap": "World 1"
+   },
+   {
+    "v": "broodt/docs/title.mp4",
+    "t": 10,
+    "cap": "Title screen"
+   },
+   {
+    "v": "broodt/docs/world1.mp4",
+    "t": 17.4,
+    "cap": "Fruit everywhere"
+   },
+   {
+    "v": "broodt/docs/world1.mp4",
+    "t": 63.6,
+    "cap": "World 1-3"
+   },
+   {
+    "v": "broodt/docs/world3.mp4",
+    "t": 100,
+    "cap": "World 3"
+   },
+   {
+    "v": "broodt/docs/world1.mp4",
+    "t": 121.5,
+    "cap": "A boss at the end of every world"
+   }
+  ]
+ },
+ "broodt-2": {
+  "pixel": true,
+  "items": [
+   {
+    "clip": "broodt-2/docs/tour.mp4",
+    "from": 14,
+    "dur": 15,
+    "cap": "World 1: The Kingdom"
+   },
+   {
+    "v": "broodt-2/docs/tour.mp4",
+    "t": 5.7,
+    "cap": "King Rex has stolen Princess Brodette"
+   },
+   {
+    "v": "broodt-2/docs/tour.mp4",
+    "t": 28.4,
+    "cap": "World 2: The Desert"
+   },
+   {
+    "v": "broodt-2/docs/tour.mp4",
+    "t": 62.6,
+    "cap": "World 3: City in the Clouds"
+   },
+   {
+    "v": "broodt-2/docs/tour.mp4",
+    "t": 74,
+    "cap": "World 4: The Pirate Sea"
+   },
+   {
+    "v": "broodt-2/docs/tour.mp4",
+    "t": 85.3,
+    "cap": "World 4-2"
+   }
+  ]
+ },
+ "plaza-chase": {
+  "items": [
+   {
+    "clip": "art-src/captures/plaza-chase/pond-runner.mp4",
+    "from": 26,
+    "dur": 18,
+    "cap": "Run and hide: the Runner’s head start in Pond Park"
+   },
+   {
+    "v": "art-src/captures/plaza-chase/castle-chaser.mp4",
+    "t": 32,
+    "cap": "Chasers only get a meter that says how close the Runner is"
+   },
+   {
+    "v": "art-src/captures/plaza-chase/pond-runner.mp4",
+    "t": 39,
+    "cap": "Ducking along the hedges with a Chaser closing in"
+   },
+   {
+    "clip": "art-src/captures/plaza-chase/castle-chaser.mp4",
+    "from": 29.5,
+    "dur": 10,
+    "cap": "Released! Chasing the Runner through Castle Courtyard"
+   },
+   {
+    "v": "art-src/captures/plaza-chase/castle-chaser.mp4",
+    "t": 35,
+    "cap": "Hot! The Runner is close"
+   },
+   {
+    "v": "art-src/captures/plaza-chase/pond-runner.mp4",
+    "t": 26,
+    "cap": "Ten seconds to get away"
+   },
+   {
+    "v": "art-src/captures/plaza-chase/castle-chaser.mp4",
+    "t": 39.5,
+    "cap": "Caught!"
+   }
+  ]
+ },
+ "arena-cards": {
+  "items": [
+   {
+    "clip": "art-src/captures/arena-cards/rooftops.mp4",
+    "from": 6,
+    "dur": 16,
+    "cap": "Rooftops at sunset"
+   },
+   {
+    "v": "art-src/captures/arena-cards/rooftops.mp4",
+    "t": 43.5,
+    "crop": "1000:560:300:110",
+    "cap": "Lost the round? Pick one of three cards"
+   },
+   {
+    "v": "art-src/captures/arena-cards/rooftops.mp4",
+    "t": 41,
+    "cap": "Jump pads, ledges and a long way down"
+   },
+   {
+    "clip": "art-src/captures/arena-cards/arena_01.mp4",
+    "from": 18,
+    "dur": 14,
+    "cap": "A free-for-all in the arena"
+   },
+   {
+    "v": "art-src/captures/arena-cards/main_street.mp4",
+    "t": 20,
+    "cap": "Main Street"
+   },
+   {
+    "v": "art-src/captures/arena-cards/arena_01.mp4",
+    "t": 27,
+    "cap": "Cover, ramps and jump pads in the arena"
+   }
+  ]
+ },
+ "bingit-hockey": {
+  "items": [
+   {
+    "clip": "art-src/captures/bingit-hockey/pinball-ffa.mp4",
+    "from": 44,
+    "dur": 18,
+    "cap": "Let one in and you’re out"
+   },
+   {
+    "v": "art-src/captures/bingit-hockey/pinball-ffa.mp4",
+    "t": 68.5,
+    "cap": "Player 3 scored on Player 1. Player 1 is out!"
+   },
+   {
+    "v": "art-src/captures/bingit-hockey/rink-vote.mp4",
+    "t": 2,
+    "cap": "Vote for the next rink"
+   },
+   {
+    "clip": "art-src/captures/bingit-hockey/pinball-ffa.mp4",
+    "from": 5,
+    "dur": 14,
+    "cap": "Four skaters on the Pinball rink"
+   },
+   {
+    "v": "art-src/captures/bingit-hockey/pinball-ffa.mp4",
+    "t": 49,
+    "cap": "Bumpers everywhere on the Pinball rink"
+   },
+   {
+    "v": "art-src/captures/bingit-hockey/pinball-ffa.mp4",
+    "t": 9,
+    "cap": "Every player defends a net of their own"
+   }
+  ]
+ },
+ "project-echo": {
+  "items": [
+   {
+    "clip": "art-src/captures/safe-and-sound/hall-turn.mp4",
+    "from": 2,
+    "dur": 7,
+    "cap": "Blind: a clap lights the room for a moment"
+   },
+   {
+    "img": "art-src/captures/safe-and-sound/guard.jpg",
+    "cap": "What a blind guard sees after a clap"
+   },
+   {
+    "img": "art-src/captures/safe-and-sound/thief.jpg",
+    "cap": "What a thief sees: everything"
+   },
+   {
+    "clip": "art-src/captures/safe-and-sound/hall-turn.mp4",
+    "from": 17,
+    "dur": 12,
+    "cap": "The museum, for those who can see"
+   },
+   {
+    "img": "art-src/captures/safe-and-sound/guards_sonar.jpg",
+    "cap": "Blind, everyone is just an outline in the echoes"
+   },
+   {
+    "img": "art-src/captures/safe-and-sound/guards.jpg",
+    "cap": "The guards, as a thief sees them"
+   },
+   {
+    "img": "art-src/captures/safe-and-sound/meeting.jpg",
+    "cap": "An empty stand: call a meeting and vote"
+   },
+   {
+    "img": "art-src/captures/safe-and-sound/exhibits.jpg",
+    "cap": "Steal the exhibits on your list"
+   },
+   {
+    "img": "art-src/captures/safe-and-sound/menu.jpg",
+    "cap": "Safe & Sound"
+   }
+  ]
+ },
+ "share-simulator": {
+  "items": [
+   {
+    "clip": "art-src/captures/share-simulator/demo-pass.mp4",
+    "from": 0,
+    "dur": 7.6,
+    "cap": "Grab it, look around the table, pass it on"
+   },
+   {
+    "v": "art-src/captures/share-simulator/demo-pass.mp4",
+    "t": 2.5,
+    "cap": "Your turn"
+   },
+   {
+    "v": "art-src/captures/share-simulator/bots.mp4",
+    "t": 5,
+    "cap": "Too slow? It goes to the next player"
+   },
+   {
+    "clip": "art-src/captures/share-simulator/bots.mp4",
+    "from": 0,
+    "dur": 10,
+    "cap": "Bot 2 is stunned: things go wrong fast"
+   },
+   {
+    "v": "art-src/captures/share-simulator/demo-pass.mp4",
+    "t": 0.6,
+    "cap": "The circle has started: no getting up now"
+   },
+   {
+    "v": "art-src/captures/share-simulator/demo-pass.mp4",
+    "t": 4.2,
+    "cap": "The basement"
+   }
+  ]
+ }
+}

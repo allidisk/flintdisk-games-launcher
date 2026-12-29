@@ -1,0 +1,39 @@
+{
+  "tagline": "Long, long ago, in the Stone Age…",
+  "about": [
+    "Broodt was Windysoft’s first try at a mascot: a 1987 8-bit platformer for the W-01S. The wicked dinosaur King Rex has knocked Broodt down and carried the beautiful Broodette off to his volcano.",
+    "Take up your club and pass through five dangerous worlds, picking up fruit and stones along the way, to defeat King Rex and bring her back."
+  ],
+  "features": [
+    {
+      "title": "Five worlds",
+      "text": "From the plains to King Rex’s volcano."
+    },
+    {
+      "title": "Club and stones",
+      "text": "Swing the club, or throw stones from a distance."
+    },
+    {
+      "title": "A boss in every world",
+      "text": "King Rex’s followers are waiting."
+    },
+    {
+      "title": "Genuine 8-bit",
+      "text": "Looks, sounds and plays like a 1987 cartridge."
+    }
+  ],
+  "tags": [
+    "Platformer",
+    "Retro",
+    "8-bit",
+    "Singleplayer",
+    "Controller"
+  ],
+  "details": {
+    "developer": "Windysoft Entertainment",
+    "released": "1987 (W-01S)",
+    "players": "1",
+    "controller": "Full controller support"
+  },
+  "pixel": true
+}

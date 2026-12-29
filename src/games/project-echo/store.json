@@ -1,0 +1,38 @@
+{
+  "tagline": "The guards are blind. Some of them aren’t.",
+  "about": [
+    "Safe & Sound is an online social deduction heist for up to 12 players. Almost everyone is blind and sees only what sound reveals: footsteps, voices and clatter light up the room for a moment and fade.",
+    "A few players can secretly see. The blind have to make noise to see, so silence is suspicious, and the sighted see everything except the noise, so they have to imagine what everyone else can perceive. Work out who can see before the heist goes wrong."
+  ],
+  "features": [
+    {
+      "title": "Seeing by sound",
+      "text": "Echoes outline the world, fading from aqua to aurora green as they age."
+    },
+    {
+      "title": "Hidden roles",
+      "text": "The sighted aren’t told who their teammates are."
+    },
+    {
+      "title": "Up to 12 players",
+      "text": "More sighted players join in larger groups."
+    },
+    {
+      "title": "Frutiger Aero",
+      "text": "Glass, sky, bubbles and glossy curves, all drawn in code."
+    }
+  ],
+  "tags": [
+    "Social deduction",
+    "Heist",
+    "Online multiplayer",
+    "Party",
+    "Hidden roles"
+  ],
+  "details": {
+    "developer": "Flintdisk Games",
+    "players": "4–12 online",
+    "online": "Steam",
+    "controller": "Keyboard and mouse"
+  }
+}

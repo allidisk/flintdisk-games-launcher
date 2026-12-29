@@ -1,0 +1,39 @@
+{
+  "tagline": "Defend your net. Build your deck. Be the last one standing.",
+  "about": [
+    "Bingit Hockey is a fast free-for-all hockey deckbuilder for 2 to 6 players, or up to 12 in teams. Every player defends a net of their own: let a goal in and you’re out of the match. Last one standing wins.",
+    "After each round everyone adds a card to their deck, changing their skater, how they handle the puck, their net, or how they mess with everyone else. Host rules add items, building pieces, capture the flag, deathmatch and 20 rinks."
+  ],
+  "features": [
+    {
+      "title": "Your own net",
+      "text": "A goal against you knocks you out of the match."
+    },
+    {
+      "title": "Deckbuilding",
+      "text": "Pick a card after every round to change how you play."
+    },
+    {
+      "title": "Modes and rules",
+      "text": "Teams, capture the flag, deathmatch, items and building."
+    },
+    {
+      "title": "20 rinks",
+      "text": "In four sizes, from small to huge."
+    }
+  ],
+  "tags": [
+    "Sports",
+    "Hockey",
+    "Deckbuilder",
+    "Online multiplayer",
+    "Party",
+    "Local multiplayer"
+  ],
+  "details": {
+    "developer": "Flintdisk Games",
+    "players": "2–6 · up to 12 in teams",
+    "online": "Online and local",
+    "controller": "Controller supported"
+  }
+}

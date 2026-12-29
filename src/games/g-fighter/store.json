@@ -1,0 +1,38 @@
+{
+  "tagline": "Every hero, in every game, on one stage.",
+  "about": [
+    "G-Fighter: Crossover Clash is a platform fighter where characters from across the Flintdisk games meet in one brawl. Knock your rivals off the stage in free-for-all or Red vs Blue, or work through a wordless story told across more than 40 chapters.",
+    "Between the fights, story chapters turn into side-scrollers, cutscenes and set pieces, and the Uling Maker lets you build a fighter of your own."
+  ],
+  "features": [
+    {
+      "title": "Up to four players",
+      "text": "Free-for-all or Red vs Blue on one screen."
+    },
+    {
+      "title": "One wordless story",
+      "text": "More than 40 chapters, told without a single line of dialogue."
+    },
+    {
+      "title": "Build your own fighter",
+      "text": "The Uling Maker puts together a fighter from parts."
+    },
+    {
+      "title": "Arcade, Versus, Training",
+      "text": "Climb the ladder, fight friends, or practise combos."
+    }
+  ],
+  "tags": [
+    "Fighting",
+    "Platform fighter",
+    "Local multiplayer",
+    "Story mode",
+    "Crossover",
+    "Controller"
+  ],
+  "details": {
+    "developer": "Flintdisk Games",
+    "players": "1–4 local",
+    "controller": "Full controller support"
+  }
+}

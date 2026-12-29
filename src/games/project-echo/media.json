@@ -1,0 +1,49 @@
+[
+  {
+    "type": "video",
+    "src": "media/01.mp4",
+    "poster": "media/01-poster.jpg",
+    "caption": "Blind: a clap lights the room for a moment"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "What a blind guard sees after a clap"
+  },
+  {
+    "type": "image",
+    "src": "media/03.jpg",
+    "caption": "What a thief sees: everything"
+  },
+  {
+    "type": "video",
+    "src": "media/04.mp4",
+    "poster": "media/04-poster.jpg",
+    "caption": "The museum, for those who can see"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "Blind, everyone is just an outline in the echoes"
+  },
+  {
+    "type": "image",
+    "src": "media/06.jpg",
+    "caption": "The guards, as a thief sees them"
+  },
+  {
+    "type": "image",
+    "src": "media/07.jpg",
+    "caption": "An empty stand: call a meeting and vote"
+  },
+  {
+    "type": "image",
+    "src": "media/08.jpg",
+    "caption": "Steal the exhibits on your list"
+  },
+  {
+    "type": "image",
+    "src": "media/09.jpg",
+    "caption": "Safe & Sound"
+  }
+]

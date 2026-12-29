@@ -1,0 +1,37 @@
+[
+  {
+    "type": "image",
+    "src": "media/01.jpg",
+    "caption": "Hippin It with Hop"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "The library after closing"
+  },
+  {
+    "type": "image",
+    "src": "media/03.jpg",
+    "caption": "Binn and the mop"
+  },
+  {
+    "type": "image",
+    "src": "media/04.jpg",
+    "caption": "Hop sweeps up"
+  },
+  {
+    "type": "image",
+    "src": "media/05.jpg",
+    "caption": "Sorting the books"
+  },
+  {
+    "type": "image",
+    "src": "media/06.jpg",
+    "caption": "Hop cuts loose"
+  },
+  {
+    "type": "image",
+    "src": "media/07.jpg",
+    "caption": "End of the shift"
+  }
+]
