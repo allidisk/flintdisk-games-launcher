@@ -1,0 +1,42 @@
+{
+  "tagline": "Arlo's day off. Your arcade. Everybody else's machines.",
+  "about": [
+    "Arlo has beaten the bad guys, saved the city and been to space. Twice. On his day off he wants to play video games, and the only thing better than playing in an arcade is owning one.",
+    "Go round the board, put arcade machines on every empty space, and win your rivals' machines off them by beating them at their own games. When time runs out, the player with the most data chips takes the whole place home.",
+    "Arlo Arcade is WindySoft's 1998 party game for the Ursa CD console, in its 3D graphics and CD audio. Up to four people play, and the console plays for anybody who couldn't come."
+  ],
+  "features": [
+    {
+      "title": "Seven boards",
+      "text": "Mega Mall, Spook Manor, Pizza Planetarium, Lava Lanes, S.S. Jackpot, Dusty Gulch and Channel Servo, each with its own tricks and a story to finish."
+    },
+    {
+      "title": "Twelve mini games",
+      "text": "Shove Off, Pocket Circuit, Claw Machine, Dance Fever 3000, Whack-a-Bot, Burger Stack and more, playable on their own any time."
+    },
+    {
+      "title": "1 to 4 players",
+      "text": "Friends on the couch, with the console taking any empty seats."
+    },
+    {
+      "title": "The whole cast",
+      "text": "Arlo, Zip, Blastick, Dr. Servo, and two brand-new builder robots, Brickler and C-Ven."
+    }
+  ],
+  "tags": [
+    "Party",
+    "Board game",
+    "Mini games",
+    "Local multiplayer",
+    "3D",
+    "Retro",
+    "Controller"
+  ],
+  "details": {
+    "developer": "Windysoft Entertainment",
+    "released": "1998 (WindySoft Ursa)",
+    "players": "1-4 (local)",
+    "controller": "Full controller support"
+  },
+  "pixel": true
+}

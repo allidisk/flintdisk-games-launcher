@@ -1,0 +1,45 @@
+[
+  {
+    "type": "video",
+    "src": "media/01.mp4",
+    "poster": "media/01-poster.jpg",
+    "caption": "Dusty Gulch: clear the tracks, here comes Old Number Nine"
+  },
+  {
+    "type": "image",
+    "src": "media/02.jpg",
+    "caption": "Land on an empty space and pick a game for your new machine"
+  },
+  {
+    "type": "video",
+    "src": "media/03.mp4",
+    "poster": "media/03-poster.jpg",
+    "caption": "S.S. Jackpot: down the water slide"
+  },
+  {
+    "type": "image",
+    "src": "media/04.jpg",
+    "caption": "Lava Lanes: mind the giant ball"
+  },
+  {
+    "type": "video",
+    "src": "media/05.mp4",
+    "poster": "media/05-poster.jpg",
+    "caption": "Twelve mini games for up to four players"
+  },
+  {
+    "type": "image",
+    "src": "media/06.jpg",
+    "caption": "Channel Servo: the wheel picks a new rule every round"
+  },
+  {
+    "type": "image",
+    "src": "media/07.jpg",
+    "caption": "Pizza Planetarium: it's showtime!"
+  },
+  {
+    "type": "image",
+    "src": "media/08.jpg",
+    "caption": "Where to? Seven boards"
+  }
+]

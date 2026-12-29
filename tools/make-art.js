@@ -327,6 +327,17 @@ covers['arlo-triple'] = () => {
   </div>`;
 };
 
+// Arlo Arcade: its manual cover (the sunburst, the cast, the cabinets and data chips), widened to 16:9. The cast stands
+// right, clear of the launcher's text.
+covers['arlo-arcade'] = () => `<div class="stage" style="background:#ff9a12">
+  <img class="abs" src="${u('arcade/cover_bg.png')}" style="left:0;top:-640px;width:1920px;height:1920px">
+  <img class="abs" src="${u('arcade/cab_race.png')}" style="left:700px;top:330px;height:420px;filter:drop-shadow(6px 8px 0 rgba(90,10,0,.35))">
+  <img class="abs" src="${u('arcade/cab_claw.png')}" style="left:1700px;top:250px;height:420px;filter:drop-shadow(6px 8px 0 rgba(90,10,0,.35))">
+  <img class="abs" src="${u('arcade/chip.png')}" style="left:1010px;top:250px;width:110px;transform:rotate(-14deg)">
+  <img class="abs" src="${u('arcade/chip.png')}" style="left:1780px;top:760px;width:84px;transform:rotate(18deg)">
+  <img class="abs" src="${u('arcade/cover.png')}" style="left:860px;bottom:20px;width:1050px">
+  </div>`;
+
 // Broodt 1 and 2: each manual's cover picture, widened to 16:9 by tools/widen-cover.js (the sky and ground run on
 // to the left, under the launcher's text). The logos are the manuals' own colour logos (pics/c_logo*.png).
 const svgFile = (p) => fs.readFileSync(path.join(SRC, p), 'utf8');
@@ -381,6 +392,8 @@ logos['arlo-1'] = () => `<img src="${u('arlo1_logo.png')}" style="display:block;
 // Arlo 3: the logo as on the title screen and the manual cover (Title3Art letters + THE ROBOT bar), at 4x.
 logos['arlo-3'] = () => `<img src="${u('arlo3/logo.png')}" style="display:block;width:1280px;image-rendering:pixelated">`;
 // Arlo Triple Attack: the cart's own wordmark (manual new/logo.png) over THREE GREAT GAMES! as on the manual cover.
+// Arlo Arcade: the manual's logo.
+logos['arlo-arcade'] = () => `<img src="${u('arcade/logo.png')}" style="display:block;width:1745px;filter:drop-shadow(8px 12px 0 rgba(90,10,0,.55))">`;
 logos['broodt'] = () => `<img src="${u('broodt/c_logo.png')}" style="display:block;width:1600px;image-rendering:pixelated">`;
 // The 2 hangs under the logo's R and O, as on the Broodt 2 cover (logo 4.4in wide, the 2 at 1.32in, .81in, .62in wide).
 logos['broodt-2'] = () => `<div style="position:relative;width:1600px;height:${(0.81 + 0.62 * 1.4) / 4.4 * 1600}px">

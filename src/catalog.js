@@ -215,6 +215,21 @@ module.exports = [
     },
   },
   {
+    id: 'arlo-arcade',
+    group: 'arlo',
+    name: 'Arlo Arcade',
+    subtitle: '1998 · Windysoft',
+    repo: 'allidisk/arlo-builds',
+    tagPrefix: 'arcade-',
+    genre: 'Board party game',
+    blurb: "Arlo's day off, on the WindySoft Ursa CD console. Go round the board, fill it with arcade machines, win other people's off them in mini games, and take the whole place home. 1 to 4 players, seven boards, twelve mini games.",
+    accent: '#ffb81e',
+    final: true,
+    platforms: {
+      win32: { kind: 'exe', asset: /^ArloArcade\.exe$/i, exe: 'ArloArcade.exe', fullscreenArg: '--fullscreen' },
+    },
+  },
+  {
     id: 'broodt',
     group: 'broodt',
     name: 'Broodt',
@@ -252,7 +267,7 @@ module.exports.groups = [
   {
     id: 'arlo',
     name: 'Arlo the Robot',
-    blurb: "Windysoft's 16-bit robot platformers: the 1993 original, its 1994 and 1995 sequels, and Arlo Triple Attack with all three on one cartridge.",
+    blurb: "Windysoft's 16-bit robot platformers: the 1993 original, its 1994 and 1995 sequels, Arlo Triple Attack with all three on one cartridge, and the 1998 party game Arlo Arcade.",
     accent: '#ff4a5a',
     cover: 'arlo-triple',
     logo: 'arlo-1',

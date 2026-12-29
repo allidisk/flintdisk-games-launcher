@@ -571,5 +571,52 @@
     "cap": "The basement"
    }
   ]
+ },
+ "arlo-arcade": {
+  "items": [
+   {
+    "clip": "arlo-arcade/docs/gulch.mp4",
+    "from": 2,
+    "dur": 9,
+    "cap": "Dusty Gulch: clear the tracks, here comes Old Number Nine"
+   },
+   {
+    "v": "arlo-arcade/docs/ship.mp4",
+    "t": 20,
+    "cap": "Land on an empty space and pick a game for your new machine"
+   },
+   {
+    "clip": "arlo-arcade/docs/ship.mp4",
+    "from": 10,
+    "dur": 8,
+    "cap": "S.S. Jackpot: down the water slide"
+   },
+   {
+    "v": "arlo-arcade/docs/lava.mp4",
+    "t": 4,
+    "cap": "Lava Lanes: mind the giant ball"
+   },
+   {
+    "clip": "arlo-arcade/docs/minigames2.mp4",
+    "from": 0,
+    "dur": 12,
+    "cap": "Twelve mini games for up to four players"
+   },
+   {
+    "v": "arlo-arcade/docs/studio.mp4",
+    "t": 4,
+    "cap": "Channel Servo: the wheel picks a new rule every round"
+   },
+   {
+    "v": "arlo-arcade/docs/planetarium.mp4",
+    "t": 28,
+    "cap": "Pizza Planetarium: it's showtime!"
+   },
+   {
+    "v": "arlo-arcade/docs/ship.mp4",
+    "t": 0,
+    "cap": "Where to? Seven boards"
+   }
+  ]
  }
 }
