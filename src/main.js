@@ -261,16 +261,22 @@ const bonusJobs = new Map();   // id -> { promise, got, total, abort }
 const bonusDir = () => path.join(userDir(), 'bonus');
 const bonusById = (id) => BONUS.items.find((it) => it.id === id);
 const bonusFile = (it) => path.join(bonusDir(), it.file);
+// A saved copy counts only if it is the size this launcher expects: when a file is replaced in the bonus release
+// (a fix), meta.json gets the new size and copies saved before are fetched again.
+function bonusSaved(it) {
+  try { const want = (bonusMeta[it.id] || {}).size; return !want || fs.statSync(bonusFile(it)).size === want; }
+  catch { return false; }
+}
 function bonusView(it) {
   const m = bonusMeta[it.id] || {};
   const j = bonusJobs.get(it.id);
   return { ...it, pages: m.pages || 0, size: m.size || 0, aspect: m.aspect || 0.72, cover: `../bonus/${it.id}.jpg`,
-    downloaded: fs.existsSync(bonusFile(it)), job: j ? { got: j.got, total: j.total } : null };
+    downloaded: bonusSaved(it), job: j ? { got: j.got, total: j.total } : null };
 }
 function bonusFetch(id) {
   const it = bonusById(id);
   if (!it) return Promise.reject(new Error('Unknown bonus item'));
-  if (fs.existsSync(bonusFile(it))) return Promise.resolve(bonusFile(it));
+  if (bonusSaved(it)) return Promise.resolve(bonusFile(it));
   if (bonusJobs.has(id)) return bonusJobs.get(id).promise;
   const j = { got: 0, total: (bonusMeta[id] || {}).size || 0, abort: new AbortController() };
   let last = 0;
