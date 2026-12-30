@@ -2,7 +2,7 @@
 // Finds each game's newest public GitHub release, downloads and unpacks it, keeps it updated,
 // and starts it. No GitHub sign-in: it uses the public API, and falls back to the public
 // release pages when the API's hourly limit for signed-out users runs out.
-const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const fsp = fs.promises;
@@ -844,9 +844,23 @@ function applySelfUpdate(relaunch) {
 }
 
 // ------------------------------------------------------------------ window
+// The layout is made for at least 1200x700. In a smaller window (a big Windows scale, a small screen) the page is
+// zoomed out to fit, down to 80%, rather than cut off. Bigger windows stay at 100%: text is never made larger.
+function fitZoom() {
+  if (!win || win.isDestroyed()) return;
+  const [w, h] = win.getContentSize();
+  const z = Math.max(0.8, Math.min(1, w / 1200, h / 700));
+  if (Math.abs(win.webContents.getZoomFactor() - z) > 0.005) win.webContents.setZoomFactor(z);
+}
+
 function createWindow() {
+  // Sized from the screen it opens on, in Windows' scaled pixels: at 150% a 1080p screen (a handheld PC's) has
+  // room for about 1280x690, less than the 1440x860 the launcher would like, so it opens maximized there.
+  const wa = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+  const small = wa.width < 1400 || wa.height < 820;
   win = new BrowserWindow({
-    width: 1440, height: 860, minWidth: 1024, minHeight: 640,
+    width: Math.min(1440, Math.round(wa.width * 0.92)), height: Math.min(860, Math.round(wa.height * 0.92)),
+    minWidth: Math.min(960, wa.width), minHeight: Math.min(540, wa.height), center: true,
     frame: false, backgroundColor: '#0d0b14', show: false,
     title: 'Flintdisk Games',
     icon: path.join(__dirname, 'renderer', 'icon.png'),
@@ -855,7 +869,9 @@ function createWindow() {
   });
   win.removeMenu();
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => { if (small && !settings.startFullscreen) win.maximize(); fitZoom(); win.show(); });
+  win.on('resize', fitZoom);
+  screen.on('display-metrics-changed', fitZoom);
   win.on('maximize', () => send('window', { maximized: true }));
   win.on('unmaximize', () => send('window', { maximized: false }));
   win.on('enter-full-screen', () => send('window', { fullscreen: true }));
