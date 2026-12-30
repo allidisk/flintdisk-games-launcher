@@ -159,6 +159,7 @@ function padBlock(g) {
   const h = g.pad.help || {};
   const list = (rows) => `<dl class="pad-list">${rows.map(([b, d]) => `<dt>${esc(b)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>`;
   const off = S.settings.padLayer === false;
+  if (g.pad.note) return `<div class="pg-block readable" data-focus tabindex="-1"><h2>Controller</h2><p>${esc(g.pad.note)}${off ? ' <b>(Turned off in Settings.)</b>' : ''}</p></div>`;
   const intro = g.pad.menuOnly
     ? 'This game plays with a controller by itself. Its menus need a pointer, so the launcher adds one while it shows the mouse:'
     : "This game has no controller support of its own, so the launcher plays it for you with its keyboard and mouse controls. Plug in an Xbox-style controller and start it from here:";

@@ -7,7 +7,9 @@
 // Two layouts ("action sets"): `play` while the game hides the mouse pointer (mouse look), `menu` while it shows
 // it. A profile is plain text, one binding per line:
 //
-//   mode play|menu          following lines belong to that layout
+//   mode play|menu|always   following lines belong to that layout (always: whatever the pointer does)
+//   solo                    stop for the rest of the session once a second controller is used (for games that
+//                           read other players' controllers themselves)
 //   <input> key <NAME>      held while the input is held (W, SHIFT, ESC, F1, ...)
 //   <input> mouse left|right|middle
 //   <stick> wasd|arrows     a stick as four keys
@@ -39,7 +41,8 @@ enum { ST_NONE, ST_KEYS, ST_LOOK, ST_CURSOR, ST_SCROLL };
 typedef struct { int kind; WORD scan; int ext; DWORD down, up; } Bind;          // a button's action
 typedef struct { int kind; WORD scan[4]; int ext[4]; float speed; } StickBind;  // up, left, down, right
 typedef struct { Bind btn[IN_COUNT]; StickBind stick[2]; int used; } Layout;
-static Layout layouts[2];   // 0 play, 1 menu
+static Layout layouts[3];   // 0 play, 1 menu, 2 always
+static int solo;
 
 typedef struct { const char *name; WORD scan; int ext; } KeyName;
 static const KeyName KEYS[] = {
@@ -63,8 +66,10 @@ static void load_profile(const char *file) {
   char line[256]; int mode = 0;
   while (fgets(line, sizeof line, f)) {
     char a[32] = "", b[32] = "", c[32] = "";
-    if (sscanf(line, "%31s %31s %31s", a, b, c) < 2 || a[0] == '#') continue;
-    if (!_stricmp(a, "mode")) { mode = !_stricmp(b, "menu"); continue; }
+    int got = sscanf(line, "%31s %31s %31s", a, b, c);
+    if (got >= 1 && !_stricmp(a, "solo")) { solo = 1; continue; }
+    if (got < 2 || a[0] == '#') continue;
+    if (!_stricmp(a, "mode")) { mode = !_stricmp(b, "always") ? 2 : !_stricmp(b, "menu"); continue; }
     Layout *L = &layouts[mode]; L->used = 1;
     if (!_stricmp(a, "LS") || !_stricmp(a, "RS")) {
       StickBind *s = &L->stick[!_stricmp(a, "RS")];
@@ -94,8 +99,8 @@ static void load_profile(const char *file) {
 // ---------------------------------------------------------------- test tape
 // FLINTPAD_TAPE=<file>: instead of a pad and a game window, play back frames from a file and print what would be
 // sent. A line is "<frames> [front] [pointer] [A B ...] [LX=-1..1] [LY=..] [RX=..] [RY=..] [LT=0..1] [RT=..]"
-// (LY/RY up is positive, as XInput). Used by tools/pad/test.sh.
-static FILE *tape; static int tape_left, tape_front, tape_pointer, tick; static XINPUT_GAMEPAD tape_pad;
+// (LY/RY up is positive, as XInput; "pad2".."pad4" put the inputs after it on another controller). Used by tools/pad/test.sh.
+static FILE *tape; static int tape_left, tape_front, tape_pointer, tick; static XINPUT_GAMEPAD tape_pads[4];
 static const char *key_name(WORD scan, int ext) {
   for (size_t i = 0; i < sizeof KEYS / sizeof *KEYS; i++) if (KEYS[i].scan == scan && KEYS[i].ext == ext) return KEYS[i].name;
   return "?";
@@ -106,18 +111,20 @@ static int tape_next(void) {
     if (!tape || !fgets(line, sizeof line, tape)) return 0;
     char *t = strtok(line, " \t\r\n");
     if (!t || t[0] == '#') continue;
-    tape_left = atoi(t); tape_front = tape_pointer = 0; memset(&tape_pad, 0, sizeof tape_pad);
+    tape_left = atoi(t); tape_front = tape_pointer = 0; memset(tape_pads, 0, sizeof tape_pads);
+    XINPUT_GAMEPAD *tp = &tape_pads[0];      // "pad2" etc: the inputs after it are on that controller
     while ((t = strtok(NULL, " \t\r\n"))) {
+      if (!_strnicmp(t, "pad", 3) && t[3] >= '1' && t[3] <= '4') { tp = &tape_pads[t[3] - '1']; continue; }
       int in = find_input(t); float v = t[2] == '=' ? (float)atof(t + 3) : 0;
       if (!_stricmp(t, "front")) tape_front = 1;
       else if (!_stricmp(t, "pointer")) tape_pointer = 1;
-      else if (!_strnicmp(t, "LX=", 3)) tape_pad.sThumbLX = (SHORT)(v * 32767);
-      else if (!_strnicmp(t, "LY=", 3)) tape_pad.sThumbLY = (SHORT)(v * 32767);
-      else if (!_strnicmp(t, "RX=", 3)) tape_pad.sThumbRX = (SHORT)(v * 32767);
-      else if (!_strnicmp(t, "RY=", 3)) tape_pad.sThumbRY = (SHORT)(v * 32767);
-      else if (!_strnicmp(t, "LT=", 3)) tape_pad.bLeftTrigger = (BYTE)(v * 255);
-      else if (!_strnicmp(t, "RT=", 3)) tape_pad.bRightTrigger = (BYTE)(v * 255);
-      else if (in >= 0) tape_pad.wButtons |= IN_MASK[in];
+      else if (!_strnicmp(t, "LX=", 3)) tp->sThumbLX = (SHORT)(v * 32767);
+      else if (!_strnicmp(t, "LY=", 3)) tp->sThumbLY = (SHORT)(v * 32767);
+      else if (!_strnicmp(t, "RX=", 3)) tp->sThumbRX = (SHORT)(v * 32767);
+      else if (!_strnicmp(t, "RY=", 3)) tp->sThumbRY = (SHORT)(v * 32767);
+      else if (!_strnicmp(t, "LT=", 3)) tp->bLeftTrigger = (BYTE)(v * 255);
+      else if (!_strnicmp(t, "RT=", 3)) tp->bRightTrigger = (BYTE)(v * 255);
+      else if (in >= 0) tp->wButtons |= IN_MASK[in];
     }
   }
   tape_left--; tick++;
@@ -152,8 +159,8 @@ static void send_mouse(DWORD flags, LONG dx, LONG dy, DWORD data) {
 }
 
 // What is held right now, so it can always be let go (mode change, game in the background, quitting).
-static int held_btn[2][IN_COUNT];
-static int held_dir[2][2][4];
+static int held_btn[3][IN_COUNT];
+static int held_dir[3][2][4];
 static void press(int mode, int in, int on) {
   Bind *b = &layouts[mode].btn[in];
   if (held_btn[mode][in] == on || b->kind == ACT_NONE) return;
@@ -168,7 +175,7 @@ static void stick_key(int mode, int s, int k, int on) {
   send_key(sb->scan[k], sb->ext[k], on);
 }
 static void release_all(void) {
-  for (int m = 0; m < 2; m++) {
+  for (int m = 0; m < 3; m++) {
     for (int i = 0; i < IN_COUNT; i++) press(m, i, 0);
     for (int s = 0; s < 2; s++) if (layouts[m].stick[s].kind == ST_KEYS) for (int k = 0; k < 4; k++) stick_key(m, s, k, 0);
   }
@@ -225,7 +232,7 @@ int main(int argc, char **argv) {
   GetFullPathNameA(argv[2], sizeof game_dir, game_dir, NULL);
   if (!tape) CreateThread(NULL, 0, watch_stdin, NULL, 0, NULL);
   timeBeginPeriod(1);
-  int mode = -1, owner[IN_COUNT];
+  int mode = -1, owner[IN_COUNT], used_pads = 0, solo_off = 0;
   for (int i = 0; i < IN_COUNT; i++) owner[i] = -1;
   float fx[2] = { 0 }, fy[2] = { 0 }, wheel = 0;
   for (;;) {
@@ -233,11 +240,17 @@ int main(int argc, char **argv) {
     if (tape && !tape_next()) break;
     // Every connected pad counts, as if they were one.
     XINPUT_GAMEPAD g = { 0 }; int any = 0;
-    if (tape) { g = tape_pad; any = 1; }
-    else for (DWORD i = 0; i < 4; i++) {
+    for (DWORD i = 0; i < 4; i++) {
       XINPUT_STATE s;
-      if (get_state(i, &s) != ERROR_SUCCESS) continue;
+      if (tape) s.Gamepad = tape_pads[i];
+      else if (get_state(i, &s) != ERROR_SUCCESS) continue;
       any = 1;
+      if (solo && !solo_off) {
+        const XINPUT_GAMEPAD *q = &s.Gamepad;
+        if (q->wButtons || q->bLeftTrigger > 100 || q->bRightTrigger > 100 || abs(q->sThumbLX) > 16000 || abs(q->sThumbLY) > 16000
+            || abs(q->sThumbRX) > 16000 || abs(q->sThumbRY) > 16000) used_pads |= 1 << i;
+        if (used_pads & (used_pads - 1)) solo_off = 1;     // a second controller: the game numbers them itself now
+      }
       g.wButtons |= s.Gamepad.wButtons;
       if (s.Gamepad.bLeftTrigger > g.bLeftTrigger) g.bLeftTrigger = s.Gamepad.bLeftTrigger;
       if (s.Gamepad.bRightTrigger > g.bRightTrigger) g.bRightTrigger = s.Gamepad.bRightTrigger;
@@ -245,15 +258,15 @@ int main(int argc, char **argv) {
       if (abs(s.Gamepad.sThumbRX) + abs(s.Gamepad.sThumbRY) > abs(g.sThumbRX) + abs(g.sThumbRY)) { g.sThumbRX = s.Gamepad.sThumbRX; g.sThumbRY = s.Gamepad.sThumbRY; }
     }
     int want = -1;
-    if (any && game_in_front()) {
-      want = pointer_shown() ? 1 : 0;
+    if (any && !solo_off && game_in_front()) {
+      want = layouts[2].used ? 2 : pointer_shown() ? 1 : 0;
       if (!layouts[want].used) want = -1;     // no layout for this state: leave the game alone
     }
     // A button keeps the action it was pressed with until it is let go, as Steam Input does, so a held button that
     // makes the game hide or show the pointer (right click to look around in a menu) doesn't flip back and forth.
     if (want != mode) {
       if (want < 0) { release_all(); for (int i = 0; i < IN_COUNT; i++) owner[i] = -1; }
-      else for (int s = 0; s < 2; s++) for (int k = 0; k < 4; k++) for (int m = 0; m < 2; m++) if (held_dir[m][s][k]) stick_key(m, s, k, 0);
+      else for (int s = 0; s < 2; s++) for (int k = 0; k < 4; k++) for (int m = 0; m < 3; m++) if (held_dir[m][s][k]) stick_key(m, s, k, 0);
       mode = want; fx[0] = fx[1] = fy[0] = fy[1] = wheel = 0;
     }
     if (mode < 0) { if (!tape) Sleep(any ? 8 : 250); continue; }

@@ -186,6 +186,9 @@ module.exports = [
     blurb: 'A side-scrolling action platformer, made to look, sound and play like a real 1993 16-bit cartridge.',
     accent: '#ff4a5a',
     final: true,
+    // Reads only the first controller (Godot device 0), which on a handheld PC is its own built-in pad. The
+    // controller layer sends any pad to it as player 1's keys too (arrows, Z shoot, X jump, C dash, Enter start).
+    pad: { always: ['LS arrows', 'UP key UPARROW', 'DOWN key DOWNARROW', 'LEFT key LEFTARROW', 'RIGHT key RIGHTARROW', 'X key Z', 'A key X', 'B key C', 'START key ENTER'], note: 'This game only listens to the first controller Windows finds. On a handheld PC that is its own built-in controls, even when you play docked with another controller. The launcher passes the controller you are holding to the game as player 1.' },
     platforms: {
       win32: { kind: 'exe', asset: /^ArloTheRobot\.exe$/i, exe: 'ArloTheRobot.exe', fullscreenArg: '--fullscreen' },
     },
@@ -231,6 +234,9 @@ module.exports = [
     blurb: 'All three Arlo the Robot games on one cartridge, tuned up for newcomers: more lives, more checkpoints, healing in boss fights, and battery saves in every game.',
     accent: '#ffd21e',
     final: true,
+    // Player 1 and the menu read only the first controller; Arlo 2 and 3 also read a second one for player 2 (Zip).
+    // So the layer sends player 1's keys only while one controller is in use.
+    pad: { always: ['LS arrows', 'UP key UPARROW', 'DOWN key DOWNARROW', 'LEFT key LEFTARROW', 'RIGHT key RIGHTARROW', 'X key Z', 'A key X', 'B key C', 'START key ENTER'], solo: true, note: 'Its menus and player 1 only listen to the first controller Windows finds. On a handheld PC that is its own built-in controls, even when you play docked with another controller. While only one controller is being used, the launcher passes it to the game as player 1. Once a second controller presses something, the game numbers them itself.' },
     platforms: {
       win32: { kind: 'exe', asset: /^ArloTripleAttack\.exe$/i, exe: 'ArloTripleAttack.exe', fullscreenArg: '--fullscreen' },
     },
@@ -246,6 +252,9 @@ module.exports = [
     blurb: "Arlo's day off, on the WindySoft Ursa CD console. Go round the board, fill it with arcade machines, win other people's off them in mini games, and take the whole place home. 1 to 4 players, seven boards, twelve mini games.",
     accent: '#ffb81e',
     final: true,
+    // Controllers fill ports 1-4 in Windows' order and the menus read port 1 only (scripts/ursa/pad.gd), so on a
+    // handheld PC played docked, the built-in pad is player 1. Port 1's keys: arrows, Z = A, X = B, Enter = Start.
+    pad: { always: ['LS arrows', 'UP key UPARROW', 'DOWN key DOWNARROW', 'LEFT key LEFTARROW', 'RIGHT key RIGHTARROW', 'A key Z', 'B key X', 'START key ENTER'], solo: true, note: 'Its menus and player 1 only listen to the first controller Windows finds. On a handheld PC that is its own built-in controls, even when you play docked with another controller. While only one controller is being used, the launcher passes it to the game as player 1. Once a second controller presses something, the game numbers them itself.' },
     platforms: {
       win32: { kind: 'exe', asset: /^ArloArcade\.exe$/i, exe: 'ArloArcade.exe', fullscreenArg: '--fullscreen' },
     },
@@ -275,6 +284,8 @@ module.exports = [
     blurb: "Windysoft's first try at a mascot, for the 8-bit W-01S. The wicked dinosaur King Rex has carried Broodette off to his volcano, so Broodt takes up his club and sets out across five worlds to bring her back.",
     accent: '#f0702a',
     final: true,
+    // Reads only controller 0. Player 1's keys: arrows, X jump, Z club, Enter start.
+    pad: { always: ['LS arrows', 'LEFT key LEFTARROW', 'RIGHT key RIGHTARROW', 'A key X', 'X key Z', 'B key Z', 'START key ENTER'], note: 'This game only listens to the first controller Windows finds. On a handheld PC that is its own built-in controls, even when you play docked with another controller. The launcher passes the controller you are holding to the game as player 1.' },
     platforms: {
       win32: { kind: 'exe', asset: /^Broodt\.exe$/i, exe: 'Broodt.exe', fullscreenArg: '--fullscreen' },
     },
@@ -290,6 +301,8 @@ module.exports = [
     blurb: 'Made in eight weeks by a brand-new team, in time for Christmas. King Rex of the next kingdom has carried off Princess Brodette, and Broodt crosses eight worlds, from the Desert to the Moon, to win her back.',
     accent: '#a050c8',
     final: true,
+    // Reads only controller 0. Player 1's keys: arrows, X jump, Z club, Enter start.
+    pad: { always: ['LS arrows', 'LEFT key LEFTARROW', 'RIGHT key RIGHTARROW', 'A key X', 'X key Z', 'B key Z', 'START key ENTER'], note: 'This game only listens to the first controller Windows finds. On a handheld PC that is its own built-in controls, even when you play docked with another controller. The launcher passes the controller you are holding to the game as player 1.' },
     platforms: {
       win32: { kind: 'exe', asset: /^Broodt2\.exe$/i, exe: 'Broodt2.exe', fullscreenArg: '--fullscreen' },
     },

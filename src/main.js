@@ -206,7 +206,7 @@ function gameView(game) {
     accent: game.accent,
     final: !!game.final,
     selfUpdates: !!game.selfUpdates,
-    pad: game.pad ? { help: game.pad.help || {}, menuOnly: !game.pad.play } : null,
+    pad: game.pad ? { help: game.pad.help || {}, menuOnly: !game.pad.play, note: game.pad.note || '' } : null,
     hidden: (settings.hidden || []).includes(game.id),
     preload: (settings.preload || []).includes(game.id),
     store: storeOf(game),
@@ -633,8 +633,8 @@ const padExe = () => app.isPackaged ? path.join(process.resourcesPath, 'flintpad
 function startPadLayer(game, dest) {
   if (PLATFORM !== 'win32' || !game.pad || settings.padLayer === false || !fs.existsSync(padExe())) return null;
   try {
-    const lines = [];
-    for (const mode of ['play', 'menu']) if (game.pad[mode]) lines.push(`mode ${mode}`, ...game.pad[mode]);
+    const lines = game.pad.solo ? ['solo'] : [];
+    for (const mode of ['play', 'menu', 'always']) if (game.pad[mode]) lines.push(`mode ${mode}`, ...game.pad[mode]);
     const file = path.join(userDir(), 'pad', `${game.id}.txt`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, lines.join('\n') + '\n');
