@@ -82,7 +82,9 @@
     else if (handlers['edge-' + dir]) handlers['edge-' + dir](cur);
   }
 
+  // Nav.intercept(action, focusedEl, arg): a view on top (Bonus, the page reader) takes the input first; true = handled.
   function act(action) {
+    if (Nav.intercept && Nav.intercept(action, Nav.current())) return;
     if (['up', 'down', 'left', 'right'].includes(action)) {
       if (handlers['pre-' + action] && handlers['pre-' + action](Nav.current())) return;
       return move(action);
@@ -102,7 +104,7 @@
     ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
     Enter: 'accept', ' ': 'accept', Escape: 'back', Backspace: 'back',
     F5: 'refresh', F11: 'fullscreen', PageUp: 'prev', PageDown: 'next', q: 'prev', e: 'next',
-    n: 'notes', m: 'more', s: 'menu', 1: 'tabPrev', 2: 'tabNext', v: 'layout', Tab: null,
+    n: 'notes', m: 'more', s: 'menu', 1: 'tabPrev', 2: 'tabNext', v: 'layout', Tab: null, Home: 'first', End: 'last',
   };
   window.addEventListener('keydown', (ev) => {
     if (ev.target && /INPUT|TEXTAREA/.test(ev.target.tagName)) return;
@@ -163,7 +165,7 @@
         press(`${p}:ly+`, 'down', ly > DEAD, true, pad);
         press(`${p}:lx-`, 'left', lx < -DEAD, true, pad);
         press(`${p}:lx+`, 'right', lx > DEAD, true, pad);
-        if (Math.abs(ry) > 0.25 && handlers.scroll) handlers.scroll(ry * 22);
+        if (Math.abs(ry) > 0.25 && !(Nav.intercept && Nav.intercept('scroll', Nav.current(), ry * 22)) && handlers.scroll) handlers.scroll(ry * 22);
       }
     } else for (const k of Object.keys(held)) delete held[k];
     requestAnimationFrame(poll);

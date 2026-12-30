@@ -13,6 +13,7 @@ const { once } = require('events');
 const extractZip = require('extract-zip');
 const tar = require('tar');
 const CATALOG = require('./catalog');
+const BONUS = require('./bonus');
 
 const UA = 'FlintdiskGamesLauncher/' + app.getVersion();
 const PLATFORM = process.platform;
@@ -252,7 +253,49 @@ const groupView = (gr) => ({
   art: { cover: `../games/${gr.cover}/cover.jpg`, logo: `../games/${gr.logo}/logo.png`, dim: (gameById(gr.cover) || {}).dim || 1 },
 });
 
+// ------------------------------------------------------------------ bonus content (src/bonus.js)
+// Downloaded the first time it is opened into <userData>/bonus and kept. FLINT_BONUS_LOCAL=<folder> takes the files
+// from that folder instead (testing before the bonus release is up).
+const bonusMeta = readJson(path.join(__dirname, 'bonus', 'meta.json'), {});
+const bonusJobs = new Map();   // id -> { promise, got, total, abort }
+const bonusDir = () => path.join(userDir(), 'bonus');
+const bonusById = (id) => BONUS.items.find((it) => it.id === id);
+const bonusFile = (it) => path.join(bonusDir(), it.file);
+function bonusView(it) {
+  const m = bonusMeta[it.id] || {};
+  const j = bonusJobs.get(it.id);
+  return { ...it, pages: m.pages || 0, size: m.size || 0, aspect: m.aspect || 0.72, cover: `../bonus/${it.id}.jpg`,
+    downloaded: fs.existsSync(bonusFile(it)), job: j ? { got: j.got, total: j.total } : null };
+}
+function bonusFetch(id) {
+  const it = bonusById(id);
+  if (!it) return Promise.reject(new Error('Unknown bonus item'));
+  if (fs.existsSync(bonusFile(it))) return Promise.resolve(bonusFile(it));
+  if (bonusJobs.has(id)) return bonusJobs.get(id).promise;
+  const j = { got: 0, total: (bonusMeta[id] || {}).size || 0, abort: new AbortController() };
+  let last = 0;
+  j.onProgress = (got, total) => {
+    j.got = got; if (total) j.total = total;
+    const now = Date.now();
+    if (now - last > 120) { last = now; send('bonusProgress', { id, got, total: j.total }); }
+  };
+  j.promise = (async () => {
+    try {
+      if (process.env.FLINT_BONUS_LOCAL) {
+        await fsp.mkdir(bonusDir(), { recursive: true });
+        await fsp.copyFile(path.join(process.env.FLINT_BONUS_LOCAL, it.file), bonusFile(it));
+      } else await downloadTo(BONUS.url(it), bonusFile(it), j);
+      return bonusFile(it);
+    } finally { bonusJobs.delete(id); pushState(); }
+  })();
+  bonusJobs.set(id, j);
+  pushState();
+  return j.promise;
+}
+
 const state = () => ({
+  bonus: BONUS.items.map(bonusView),
+  bonusKinds: BONUS.KINDS,
   games: CATALOG.map(gameView),
   groups: (CATALOG.groups || []).map(groupView),
   settings,
@@ -900,6 +943,17 @@ app.whenReady().then(async () => {
   }
 
   handle('state', () => state());
+  handle('bonusRead', async (id) => new Uint8Array(await fsp.readFile(await bonusFetch(id))));
+  handle('bonusCancel', (id) => { const j = bonusJobs.get(id); if (j) j.abort.abort(); });
+  handle('bonusDelete', async (id) => { const it = bonusById(id); if (it) await fsp.rm(bonusFile(it), { force: true }); pushState(); });
+  handle('bonusOpenFile', async (id) => { const it = bonusById(id); if (it && fs.existsSync(bonusFile(it))) { const e = await shell.openPath(bonusFile(it)); if (e) throw new Error(e); } });
+  handle('bonusSave', async (id) => {
+    const it = bonusById(id);
+    const r = await dialog.showSaveDialog(win, { title: 'Save a copy', defaultPath: path.join(app.getPath('documents'), it.file), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
+    if (r.canceled || !r.filePath) return false;
+    await fsp.copyFile(await bonusFetch(id), r.filePath);
+    return true;
+  });
   handle('check', () => checkAll().then(state));
   handle('install', (id) => queueInstall(id, !!library.games[id]));
   handle('cancel', (id) => cancelJob(id));
@@ -962,6 +1016,7 @@ app.whenReady().then(async () => {
 async function runTestScript(file) {
   const steps = JSON.parse(fs.readFileSync(file, 'utf8'));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  win.webContents.on('console-message', (e, level, message, line, source) => { if (level >= 2) console.log(`[console] ${message} (${path.basename(source || '')}:${line})`); });
   await new Promise((r) => win.webContents.once('did-finish-load', r));
   for (const s of steps) {
     try {

@@ -243,10 +243,35 @@ function updateCard(g) {
   if (g.job && g.job.total) $('i', bar).style.width = `${(g.job.received / g.job.total) * 100}%`;
 }
 
+// Library, Downloads and Bonus. Bonus is its own view on top of the shelf (bonus.js); `tab` stays the shelf's tab.
+const inBonus = () => typeof bonusOpen === 'function' && bonusOpen();
+function tabsHtml() {
+  const on = (id) => (id === 'bonus' ? inBonus() : !inBonus() && tab === id);
+  const t = (id, label, n) => `<button class="tab${on(id) ? ' on' : ''}" data-tab="${id}">${label}<em>${n}</em></button>`;
+  return `${Nav.glyph('tabPrev')}${t('library', 'Library', tabCount('library'))}${t('downloads', 'Downloads', tabCount('downloads'))}${(S.bonus || []).length ? t('bonus', 'Bonus', S.bonus.length) : ''}${Nav.glyph('tabNext')}`;
+}
+function goTab(t) {
+  if (t === 'bonus') return openBonus();
+  if (inBonus()) closeBonus();
+  setTab(t);
+}
+// What is underneath a modal or a game page, to give the controller back to when it closes.
+function baseScope() {
+  if (typeof readerOpen === 'function' && readerOpen()) return $('#reader');
+  if (pageOpen()) return page;
+  if (inBonus()) return $('#bonus');
+  return null;
+}
+function baseFocus() {
+  if (typeof readerOpen === 'function' && readerOpen()) return $('#rd-stage');
+  if (pageOpen()) return $('[data-focus]', page);
+  if (inBonus()) return bonusFocusEl();
+  return currentCard();
+}
+
 function renderShelfSummary() {
   const gr = openGroup && groupById(openGroup);
-  const t = (id, label) => `<button class="tab${tab === id ? ' on' : ''}" data-tab="${id}">${label}<em>${tabCount(id)}</em></button>`;
-  $('#tabs').innerHTML = `${Nav.glyph('tabPrev')}${t('library', 'Library')}${t('downloads', 'Downloads')}${Nav.glyph('tabNext')}`;
+  $('#tabs').innerHTML = tabsHtml();
   $('#crumb').innerHTML = gr ? `<i>›</i>${esc(gr.name)}` : '';
   const list = (gr ? members(gr.id) : shown().filter((g) => inTab(g)));
   const updates = list.filter((g) => g.updateAvailable).length;
@@ -522,10 +547,10 @@ function closeModal() {
   if (layer.hidden) return false;
   layer.hidden = true;
   modal.innerHTML = '';
-  Nav.setScope(pageOpen() ? page : null);
+  Nav.setScope(baseScope());
   if (modalOnClose) modalOnClose();
   if (returnFocus && returnFocus.isConnected && !returnFocus.closest('[hidden]')) Nav.focus(returnFocus);
-  else Nav.focus(pageOpen() ? $('[data-focus]', page) : currentCard());
+  else Nav.focus(baseFocus());
   renderHints();
   return true;
 }
@@ -798,6 +823,7 @@ async function selfButton() {
 let padConnected = false;
 function renderHints() {
   if (S) renderShelfSummary();   // the tab glyphs follow the input (keys or controller)
+  if (typeof bonusHints === 'function' && bonusHints()) return;
   if (typeof renderViews === 'function') renderViews();
   const cur = Nav.current();
   const inModal = !layer.hidden;
@@ -863,9 +889,9 @@ Nav.on('accept', (cur) => {
   if (cur && cur.classList.contains('card')) { select(cur.dataset.id); if (tab === 'downloads') openPage(cur.dataset.id); else primaryAction(); return true; }
   return false;
 });
-$('#tabs').addEventListener('click', (ev) => { const b = ev.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-tab]'); if (b) goTab(b.dataset.tab); });
 Nav.on('tabPrev', () => { if (layer.hidden && !pageOpen()) setTab('library'); });
-Nav.on('tabNext', () => { if (layer.hidden && !pageOpen()) setTab('downloads'); });
+Nav.on('tabNext', () => { if (layer.hidden && !pageOpen()) { if (tab === 'downloads' && (S.bonus || []).length) openBonus(); else setTab('downloads'); } });
 Nav.on('layout', () => { if (layer.hidden && !pageOpen()) cycleLayout(); });
 Nav.on('prev', () => { if (!layer.hidden) { if (galleryAt) $('#gv-prev').click(); return; } if (pageOpen()) pageStep(-1); else cycle(-1); });
 Nav.on('next', () => { if (!layer.hidden) { if (galleryAt) $('#gv-next').click(); return; } if (pageOpen()) pageStep(1); else cycle(1); });
@@ -979,7 +1005,7 @@ function applyState(next) {
   // A card that was hidden (or came back) can leave the shelf focus off the selection: put it back on it.
   const cur = Nav.current();
   const lost = !cur || !cur.isConnected || !!cur.closest('[hidden]');
-  if (layer.hidden && cards.size && (lost || (cur.classList.contains('card') && cur !== currentCard()))) Nav.focus(currentCard());
+  if (layer.hidden && cards.size && !inBonus() && (lost || (cur.classList.contains('card') && cur !== currentCard()))) Nav.focus(currentCard());
 }
 
 launcher.onState((st) => { applyState(st); renderSelf(st.self); });

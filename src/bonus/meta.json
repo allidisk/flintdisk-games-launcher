@@ -1,0 +1,42 @@
+{
+  "broodt-manual": {
+    "pages": 16,
+    "size": 607810,
+    "aspect": 0.8333
+  },
+  "broodt-2-manual": {
+    "pages": 16,
+    "size": 667087,
+    "aspect": 0.8333
+  },
+  "arlo-1-manual": {
+    "pages": 20,
+    "size": 779601,
+    "aspect": 0.6471
+  },
+  "arlo-2-manual": {
+    "pages": 20,
+    "size": 16627737,
+    "aspect": 0.6471
+  },
+  "arlo-3-manual": {
+    "pages": 28,
+    "size": 5091151,
+    "aspect": 0.6471
+  },
+  "arlo-triple-manual": {
+    "pages": 24,
+    "size": 6144435,
+    "aspect": 0.6471
+  },
+  "arlo-arcade-manual": {
+    "pages": 28,
+    "size": 4663602,
+    "aspect": 1
+  },
+  "windy-blast-72": {
+    "pages": 32,
+    "size": 30514574,
+    "aspect": 0.7704
+  }
+}

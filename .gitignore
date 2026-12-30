@@ -5,3 +5,4 @@ tools/.tmp/
 tools/art-src/*
 !tools/art-src/fonts/
 tools/pad/.test/
+tools/bonus-out/

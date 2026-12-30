@@ -101,8 +101,8 @@ function closePage() {
   pageScroll.innerHTML = '';
   pageId = null;
   pageSig = '';
-  Nav.setScope(null);
-  Nav.focus(currentCard());
+  Nav.setScope(baseScope());
+  Nav.focus(baseFocus());
   renderHints();
   return true;
 }
@@ -206,6 +206,7 @@ function renderPage(full) {
           </div>
           ${st.features.length ? `<div class="pg-block readable" data-focus tabindex="-1"><h2>Features</h2><div class="pg-features">${st.features.map((f) => `<div class="feat"><b>${esc(f.title)}</b><span>${esc(f.text)}</span></div>`).join('')}</div></div>` : ''}
           ${padBlock(g)}
+          ${bonusBlock(g)}
           <div class="pg-block" id="pg-news"><h2>What's new</h2><div class="pg-news-body notes-body" id="pg-news-body"><p class="empty">Loading the latest release notes…</p></div>
             <div class="pg-row"><button class="btn" data-focus id="pg-allnotes" data-hint="Open">${ICON.notes}<span>Full patch notes</span></button><button class="btn" data-focus id="pg-gh" data-hint="Open">${ICON.github}<span>All releases</span></button></div></div>
           ${sibs.length ? `<div class="pg-block"><h2>More in ${esc(gr ? gr.name : 'this series')}</h2><div class="pg-sibs">${sibs.map((x) => `<button class="pg-sib" data-focus data-sib="${x.id}" data-hint="Open"><img src="${x.art.thumb}" alt=""><img class="sl" src="${x.art.logo}" alt="${esc(x.name)}"><span>${esc(x.subtitle || x.genre)}</span></button>`).join('')}</div></div>` : ''}

@@ -157,3 +157,11 @@ Some games don't read a controller by themselves (Safe & Sound), or only in play
 - **Layouts:** each game's `pad` entry in `src/catalog.js`. `play` is used while the game hides the mouse pointer (mouse look), `menu` while it shows one, and `always` whatever the pointer does. `note` replaces the layout table on the game's page. A button keeps its action until it is let go, so a held button that hides the pointer doesn't flip the layout back and forth. `help` is the table shown on the game's page.
 - **Source:** `tools/pad/flintpad.c`. Build it with `sh tools/pad/build.sh` (mingw gcc), which writes `build/flintpad.exe`; electron-builder ships it as `resources/flintpad.exe`. `sh tools/pad/test.sh` plays scripted controller input through each layout and prints what would be sent.
 - **Setting:** Settings → Controller layer turns it off. It only runs for games started from the launcher, and stops, letting go of every key, when the game closes.
+
+## Bonus
+
+The Bonus tab (after Downloads) holds manuals, magazines and other extras, read in the launcher's own page reader: one page or two side by side, zoom to read, all with a controller (A zoom, LB/RB turn pages, X one or two pages, Y options, B close). Each game's page lists its own.
+
+- **List:** `src/bonus.js` (kind, title, game or series, file, year, blurb). Covers and page counts are in `src/bonus/`, made by `electron tools/make-bonus.js`, which also copies each PDF from its game's source (`tools/bonus-src.json`) into `tools/bonus-out/`.
+- **Files:** assets of the `bonus` release in this repo. The launcher downloads each the first time it's opened into `<userData>/bonus` and keeps it (Options → Remove from this PC). To add one, upload its PDF to that release and ship a launcher with its entry and cover. `FLINT_BONUS_LOCAL=tools/bonus-out` reads them from disk instead, for testing.
+- **Reader:** pdf.js 3.11 (`src/renderer/vendor`, Apache 2.0), loaded the first time the reader opens.
