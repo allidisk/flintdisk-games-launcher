@@ -43,5 +43,10 @@
     "pages": 25,
     "size": 6860819,
     "aspect": 0.7704
+  },
+  "windy-blast-100": {
+    "pages": 100,
+    "size": 23963413,
+    "aspect": 0.7704
   }
 }
