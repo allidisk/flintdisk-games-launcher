@@ -1,7 +1,7 @@
 {
   "name": "flintdisk-games-launcher",
   "productName": "Flintdisk Games Launcher",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Download, update and launch Flintdisk games from their public GitHub releases.",
   "main": "src/main.js",
   "author": "Flintdisk",
@@ -55,7 +55,13 @@
       ],
       "icon": "build/icon.png",
       "category": "public.app-category.games"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "build/flintpad.exe",
+        "to": "flintpad.exe"
+      }
+    ]
   },
   "dependencies": {
     "extract-zip": "^2.0.1",

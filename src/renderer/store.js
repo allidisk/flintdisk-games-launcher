@@ -153,6 +153,20 @@ function showMedia(i, { focusThumb = false } = {}) {
   if (focusThumb) Nav.focus($(`.pm-thumb[data-media="${pageMedia}"]`, page));
 }
 
+// The launcher's controller layer (main.js startPadLayer): its layout, like Steam's controller layout view.
+function padBlock(g) {
+  if (!g.pad) return '';
+  const h = g.pad.help || {};
+  const list = (rows) => `<dl class="pad-list">${rows.map(([b, d]) => `<dt>${esc(b)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>`;
+  const off = S.settings.padLayer === false;
+  const intro = g.pad.menuOnly
+    ? 'This game plays with a controller by itself. Its menus need a pointer, so the launcher adds one while it shows the mouse:'
+    : "This game has no controller support of its own, so the launcher plays it for you with its keyboard and mouse controls. Plug in an Xbox-style controller and start it from here:";
+  return `<div class="pg-block readable" data-focus tabindex="-1"><h2>Controller</h2>
+    <p>${intro}${off ? ' <b>(turned off in Settings)</b>' : ''}</p>
+    <div class="pad-cols">${h.play ? `<div><h3>Playing</h3>${list(h.play)}</div>` : ''}${h.menu ? `<div><h3>In menus</h3>${list(h.menu)}</div>` : ''}</div></div>`;
+}
+
 function renderPage(full) {
   const g = game(pageId);
   if (!g) return closePage();
@@ -190,6 +204,7 @@ function renderPage(full) {
             ${g.notes.length ? `<div class="notes">${g.notes.map((n) => `<div>${esc(n)}</div>`).join('')}</div>` : ''}
           </div>
           ${st.features.length ? `<div class="pg-block readable" data-focus tabindex="-1"><h2>Features</h2><div class="pg-features">${st.features.map((f) => `<div class="feat"><b>${esc(f.title)}</b><span>${esc(f.text)}</span></div>`).join('')}</div></div>` : ''}
+          ${padBlock(g)}
           <div class="pg-block" id="pg-news"><h2>What's new</h2><div class="pg-news-body notes-body" id="pg-news-body"><p class="empty">Loading the latest release notes…</p></div>
             <div class="pg-row"><button class="btn" data-focus id="pg-allnotes" data-hint="Open">${ICON.notes}<span>Full patch notes</span></button><button class="btn" data-focus id="pg-gh" data-hint="Open">${ICON.github}<span>All releases</span></button></div></div>
           ${sibs.length ? `<div class="pg-block"><h2>More in ${esc(gr ? gr.name : 'this series')}</h2><div class="pg-sibs">${sibs.map((x) => `<button class="pg-sib" data-focus data-sib="${x.id}" data-hint="Open"><img src="${x.art.thumb}" alt=""><img class="sl" src="${x.art.logo}" alt="${esc(x.name)}"><span>${esc(x.subtitle || x.genre)}</span></button>`).join('')}</div></div>` : ''}

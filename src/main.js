@@ -37,6 +37,7 @@ const DEFAULT_SETTINGS = {
   preload: [], // ids of unreleased games to download as soon as they come out
   autoUpdate: false,
   startFullscreen: false,
+  padLayer: true,          // the controller layer for games without (full) controller support of their own
   checkEveryMinutes: 30,
 };
 let settings = { ...DEFAULT_SETTINGS };
@@ -205,6 +206,7 @@ function gameView(game) {
     accent: game.accent,
     final: !!game.final,
     selfUpdates: !!game.selfUpdates,
+    pad: game.pad ? { help: game.pad.help || {}, menuOnly: !game.pad.play } : null,
     hidden: (settings.hidden || []).includes(game.id),
     preload: (settings.preload || []).includes(game.id),
     store: storeOf(game),
@@ -603,13 +605,15 @@ async function play(id) {
     proc = spawn(exe, launchArgs(game), { cwd: path.dirname(exe), detached: true, stdio: 'ignore' });
   }
   const started = Date.now();
-  running.set(id, { proc, started });
+  const pad = startPadLayer(game, dest);
+  running.set(id, { proc, started, pad });
   inst.lastPlayed = new Date().toISOString();
   saveLibrary().catch(() => {});
   pushState();
   if (settings.minimizeOnPlay && win) setTimeout(() => win && win.minimize(), 600);
   const done = () => {
     if (!running.has(id)) return;
+    stopPadLayer(running.get(id).pad);
     running.delete(id);
     const g = library.games[id];
     if (g) { g.playSeconds = (g.playSeconds || 0) + Math.round((Date.now() - started) / 1000); saveLibrary().catch(() => {}); }
@@ -620,6 +624,27 @@ async function play(id) {
   proc.on('error', (e) => { done(); send('toast', { kind: 'error', text: `${game.name} could not start: ${e.message}` }); });
   proc.unref();
 }
+
+// ------------------------------------------------------------------ controller layer
+// Games with a `pad` profile in the catalog get tools/pad/flintpad.c running beside them: it turns an Xbox-style
+// pad into that game's own keys and mouse while the game is in front (like a Steam Input config, without Steam).
+// It stops, letting go of everything, when we close its stdin.
+const padExe = () => app.isPackaged ? path.join(process.resourcesPath, 'flintpad.exe') : path.join(__dirname, '..', 'build', 'flintpad.exe');
+function startPadLayer(game, dest) {
+  if (PLATFORM !== 'win32' || !game.pad || settings.padLayer === false || !fs.existsSync(padExe())) return null;
+  try {
+    const lines = [];
+    for (const mode of ['play', 'menu']) if (game.pad[mode]) lines.push(`mode ${mode}`, ...game.pad[mode]);
+    const file = path.join(userDir(), 'pad', `${game.id}.txt`);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, lines.join('\n') + '\n');
+    const p = spawn(padExe(), [file, dest], { stdio: ['pipe', 'ignore', 'ignore'], windowsHide: true });
+    p.on('error', () => {});
+    p.stdin.on('error', () => {});
+    return p;
+  } catch { return null; }
+}
+function stopPadLayer(p) { try { if (p && p.exitCode === null) p.stdin.end(); } catch {} }
 
 async function uninstall(id) {
   if (running.has(id)) throw new Error('Close the game first');
@@ -874,7 +899,7 @@ app.whenReady().then(async () => {
     return { name: l.release.name, tag: l.release.tag, publishedAt: l.release.publishedAt, body: l.release.body, format: l.release.bodyFormat };
   });
   handle('setSettings', async (patch) => {
-    const allowed = ['minimizeOnPlay', 'autoUpdate', 'startFullscreen', 'autoUpdateLauncher', 'gamesFullscreen'];
+    const allowed = ['minimizeOnPlay', 'autoUpdate', 'startFullscreen', 'autoUpdateLauncher', 'gamesFullscreen', 'padLayer'];
     const wasFs = settings.gamesFullscreen;
     for (const k of allowed) if (k in patch) settings[k] = !!patch[k];
     if (settings.gamesFullscreen !== wasFs) syncShortcuts();   // shortcuts carry the full-screen option too

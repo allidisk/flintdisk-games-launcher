@@ -148,3 +148,11 @@ npm run dist       # portable exe + installer in dist/
 
 The NSIS installer step fails when the project sits in a folder with a very long path. Build from a
 short path (e.g. `C:\src\flintdisk-launcher`) if that happens.
+
+## Controller layer
+
+Some games don't read a controller by themselves (Safe & Sound), or only in play and not in their menus (Plaza Chase). For those, the launcher runs `flintpad.exe` beside the game. Like a Steam Input game config, but with no Steam needed, it reads Xbox-style controllers through XInput and sends the game's own keys and mouse, only while that game's window is in front.
+
+- **Layouts:** each game's `pad` entry in `src/catalog.js`. `play` is used while the game hides the mouse pointer (mouse look) and `menu` while it shows one. A button keeps its action until it is let go, so a held button that hides the pointer doesn't flip the layout back and forth. `help` is the table shown on the game's page.
+- **Source:** `tools/pad/flintpad.c`. Build it with `sh tools/pad/build.sh` (mingw gcc), which writes `build/flintpad.exe`; electron-builder ships it as `resources/flintpad.exe`. `sh tools/pad/test.sh` plays scripted controller input through each layout and prints what would be sent.
+- **Setting:** Settings → Controller layer turns it off. It only runs for games started from the launcher, and stops, letting go of every key, when the game closes.

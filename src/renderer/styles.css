@@ -396,3 +396,10 @@ body.page-open .hero, body.page-open .shelf-wrap { visibility: hidden; }
 body.page-open .titlebar { background: linear-gradient(180deg, rgba(10,8,16,.85), rgba(10,8,16,.55)); }
 /* The page sits over everything between the title bar and the hint bar, whatever the layout's grid. */
 .page { position: absolute; top: 56px; left: 0; right: 0; bottom: var(--hints-h, 50px); grid-row: auto; grid-column: auto; }
+
+/* Controller layer layout on a game page */
+.pad-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 10px; }
+.pad-cols h3 { margin: 0 0 8px; font-family: Fredoka; font-weight: 600; font-size: 15px; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
+.pad-list { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
+.pad-list dt { font-weight: 700; color: #fff; }
+.pad-list dd { margin: 0; color: #cfc9e0; }

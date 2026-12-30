@@ -67,6 +67,21 @@ module.exports = [
     blurb: 'A social-deduction heist where the guards are blind and find their way by sound.',
     notes: ['Start Steam before playing.'],
     accent: '#7fe8ff',
+    // No controller support of its own: the launcher's controller layer (tools/pad/flintpad.c) plays it with the
+    // keys from its own Controls list (WASD, Shift run, Ctrl crouch, Q clap, E use, F tool, G drop, left click throw,
+    // V talk, Tab map, H lists, F1/F2 in the lobby, Esc pause). Menus: the left stick moves the pointer, RT clicks
+    // (A is left alone there, because Godot already presses the focused button with it).
+    pad: {
+      play: ['LS wasd', 'RS look 1300', 'A key E', 'B key Q', 'X key F', 'Y key G', 'LB key SHIFT', 'L3 key SHIFT', 'LT key CTRL',
+        'RT mouse left', 'RB key V', 'BACK key TAB', 'START key ESC', 'UP key H', 'LEFT key F1', 'RIGHT key F2'],
+      menu: ['LS cursor 1400', 'RS scroll', 'RT mouse left', 'LT mouse right', 'B key ESC', 'START key ESC'],
+      help: {
+        play: [['Left stick', 'Move'], ['Right stick', 'Look'], ['A', 'Pick up, put down, steal, open, radio'], ['B', 'Clap'],
+          ['X', 'Use a tool'], ['Y', 'Drop the tool'], ['LB or L3', 'Run'], ['LT', 'Crouch (silent)'], ['RT', 'Throw a bottle'],
+          ['RB', 'Push to talk'], ['View', 'Map'], ['D-pad up', 'Hide or show the lists'], ['D-pad left / right', 'Switch view / new layout (lobby)'], ['Menu', 'Pause']],
+        menu: [['Left stick', 'Move the pointer'], ['RT', 'Click'], ['LT', 'Right click'], ['Right stick', 'Scroll'], ['B or Menu', 'Back']],
+      },
+    },
     platforms: {
       // The download may be renamed to match the game; take either, and prefer the new exe if both are there.
       win32: { kind: 'zip', asset: /^(SafeAndSound|ProjectEcho)\.zip$/i, exe: ['SafeAndSound.exe', 'ProjectEcho.exe'] },
@@ -125,6 +140,12 @@ module.exports = [
     blurb: 'An online chase game for 2 to 8 friends. The Runner gets a 10-second head start; the Chasers get a hot/cold meter and a Spot ping to find them.',
     notes: ['Start Steam before playing to host or join Steam lobbies. Direct IP works without it.'],
     accent: '#ff9f2e',
+    // Plays with a pad by itself, but its menus and lobby are mouse buttons. The launcher's controller layer only
+    // takes over while the game shows the pointer: the left stick moves it and RT clicks.
+    pad: {
+      menu: ['LS cursor 1400', 'RS scroll', 'RT mouse left', 'LT mouse right', 'B key ESC'],
+      help: { menu: [['Left stick', 'Move the pointer'], ['RT', 'Click'], ['LT', 'Right click'], ['Right stick', 'Scroll'], ['B', 'Back']] },
+    },
     platforms: {
       win32: { kind: 'zip', asset: /^PlazaChase-windows\.zip$/i, exe: 'PlazaChase.exe' },
       linux: { kind: 'targz', asset: /^PlazaChase-linux\.tar\.gz$/i, exe: 'PlazaChase.x86_64' },

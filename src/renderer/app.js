@@ -708,6 +708,7 @@ function openSettings() {
       ${row('minimizeOnPlay', 'Minimize while playing', 'Gets out of the way when a game starts and comes back when it closes.')}
       ${row('autoUpdate', 'Update games automatically', 'Downloads new versions of installed games as soon as they come out.')}
       ${row('startFullscreen', 'Start in full screen', 'Good for the couch. Toggle any time with F11 or the View button.')}
+      ${row('padLayer', 'Controller layer', 'Lets you play games that don\'t support a controller (or only in part) with one: the launcher turns the controller into their keys and mouse while they run. Works for games started from the launcher.')}
       ${row('gamesFullscreen', 'Open games full screen', 'For games without a full-screen setting of their own (the Arlo games). Turn off to play them in a window.')}
       ${row('autoUpdateLauncher', 'Update the launcher automatically', 'Downloads new launcher versions in the background and installs them when you close it.')}
       <div class="setting"><div class="txt"><b>Launcher version ${esc(S.version)}</b><span id="self-line">${esc(selfLine(SELF))}</span></div>
