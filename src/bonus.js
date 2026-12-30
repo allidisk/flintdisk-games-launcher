@@ -16,6 +16,9 @@ const BONUS_REPO = 'allidisk/flintdisk-games-launcher';
 const BONUS_TAG = 'bonus';
 
 const items = [
+  { id: 'windy-blast-01', kind: 'magazine', series: 'Windy Blast', game: null, games: ['arlo-1', 'arlo-2', 'broodt', 'broodt-2'], year: 1994,
+    title: 'Windy Blast #1 · January 1994', file: 'Windy_Blast_Issue_01_January_1994.pdf',
+    blurb: "The very first issue of WindySoft's magazine: a complete Arlo the Robot guide, a visit to the team who made Arlo, a first look at Arlo 2 and Zip, a tour of the WindyVision, reviews and a page for W-01S owners." },
   { id: 'windy-blast-72', kind: 'magazine', series: 'Windy Blast', game: null, games: ['shun-djeng', 'arlo-escapade', 'arlo-arcade', 'arlo-2'], year: 1999,
     title: 'Windy Blast #72 · December 1999', file: 'Windy_Blast_Issue_72_December_1999.pdf',
     blurb: "WindySoft's official magazine. The cover story reviews The Legend of Shun Djeng, with a guide to Hotaru, plus a first look at Arlo Escapade, Arlo Arcade strategy, Arlo 2 codes, reviews and letters." },
